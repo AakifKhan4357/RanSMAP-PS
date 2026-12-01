@@ -3,22 +3,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RanSMAP Ransomware Detector - 6 CSV Preprocessor & Classifier</title>
+    <title>RanSMAP Ransomware Detector - Discord Telemetry Console</title>
     <style>
-        :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-card: #1e293b;
-            --border-color: #334155;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent-blue: #3b82f6;
-            --accent-blue-hover: #2563eb;
-            --accent-red: #ef4444;
-            --accent-green: #22c55e;
-            --accent-amber: #f59e0b;
-            --accent-purple: #a855f7;
-            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        :root,
+        body.theme-dark {
+            --bg-rail: #1a1b1e;
+            --bg-sidebar: #26282d;
+            --bg-user-panel: #202226;
+            --bg-canvas: #2f3137;
+            --bg-card: #27292e;
+            --bg-elevated: #1e2024;
+            --bg-input: #1b1c20;
+            --bg-table-head: #202226;
+            --bg-stripe: rgba(255, 255, 255, 0.025);
+            --bg-modifier-hover: rgba(148, 155, 164, 0.14);
+            --bg-modifier-selected: rgba(88, 101, 242, 0.22);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --border-strong: #43464f;
+            --text-primary: #f7f8fa;
+            --text-secondary: #cfd4dc;
+            --text-muted: #adb4bf;
+            --accent: #5865f2;
+            --accent-hover: #4752c4;
+            --accent-soft: rgba(88, 101, 242, 0.18);
+            --accent-border: rgba(121, 132, 247, 0.55);
+            --accent-text: #d7dcff;
+            --green: #23a55a;
+            --green-soft: rgba(35, 165, 90, 0.18);
+            --green-text: #93f5b8;
+            --red: #e04449;
+            --red-soft: rgba(224, 68, 73, 0.18);
+            --red-text: #ffb4b7;
+            --amber: #f5a623;
+            --amber-soft: rgba(245, 166, 35, 0.18);
+            --amber-border: rgba(245, 166, 35, 0.45);
+            --amber-text: #ffd98e;
+            --warm: #f59e0b;
+            --warm-soft: rgba(245, 158, 11, 0.15);
+            --warm-border: rgba(245, 158, 11, 0.42);
+            --warm-text: #fcd37b;
+            --coral: #fb7185;
+            --coral-soft: rgba(251, 113, 133, 0.15);
+            --teal: #38bdf8;
+            --code-bg: #1b1d22;
+            --sidebar-width: 240px;
+            --font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        body.theme-ash {
+            --bg-rail: #1f2125;
+            --bg-sidebar: #2d3036;
+            --bg-user-panel: #26292e;
+            --bg-canvas: #363940;
+            --bg-card: #2d3036;
+            --bg-elevated: #222429;
+            --bg-input: #1f2125;
+            --bg-table-head: #26292e;
+            --bg-stripe: rgba(255, 255, 255, 0.03);
+            --bg-modifier-hover: rgba(163, 170, 180, 0.15);
+            --bg-modifier-selected: rgba(88, 101, 242, 0.24);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --border-strong: #4a4e57;
+            --text-primary: #f2f4f7;
+            --text-secondary: #cfd5dd;
+            --text-muted: #adb5c0;
+            --accent: #5865f2;
+            --accent-hover: #4752c4;
+            --accent-soft: rgba(88, 101, 242, 0.2);
+            --accent-border: rgba(121, 132, 247, 0.55);
+            --accent-text: #d7dcff;
+            --warm: #f5a524;
+            --warm-soft: rgba(245, 165, 36, 0.16);
+            --warm-border: rgba(245, 165, 36, 0.45);
+            --warm-text: #ffe09e;
+            --code-bg: #202226;
+        }
+
+        body.theme-onyx {
+            --bg-rail: #000000;
+            --bg-sidebar: #0d0e11;
+            --bg-user-panel: #08090b;
+            --bg-canvas: #131419;
+            --bg-card: #181a20;
+            --bg-elevated: #0c0d11;
+            --bg-input: #0a0b0e;
+            --bg-table-head: #0d0e11;
+            --bg-stripe: rgba(255, 255, 255, 0.028);
+            --bg-modifier-hover: rgba(255, 255, 255, 0.08);
+            --bg-modifier-selected: rgba(88, 101, 242, 0.24);
+            --border-subtle: rgba(255, 255, 255, 0.11);
+            --border-strong: #2c2f3a;
+            --text-primary: #f8f9fb;
+            --text-secondary: #c9ced8;
+            --text-muted: #9da4b2;
+            --accent: #6370f7;
+            --accent-hover: #4f5be3;
+            --accent-soft: rgba(99, 112, 247, 0.22);
+            --accent-border: rgba(129, 140, 248, 0.55);
+            --accent-text: #dbe0ff;
+            --warm: #fb923c;
+            --warm-soft: rgba(251, 146, 60, 0.16);
+            --warm-border: rgba(251, 146, 60, 0.48);
+            --warm-text: #fed7aa;
+            --code-bg: #08090c;
+        }
+
+        body.theme-light {
+            --bg-rail: #e4e2df;
+            --bg-sidebar: #f5f3ef;
+            --bg-user-panel: #ebe8e3;
+            --bg-canvas: #fcfbfa;
+            --bg-card: #f4f2ee;
+            --bg-elevated: #ffffff;
+            --bg-input: #ffffff;
+            --bg-table-head: #ebe8e3;
+            --bg-stripe: rgba(0, 0, 0, 0.025);
+            --bg-modifier-hover: rgba(79, 70, 58, 0.08);
+            --bg-modifier-selected: rgba(88, 101, 242, 0.16);
+            --border-subtle: rgba(30, 32, 36, 0.1);
+            --border-strong: #cfc9c0;
+            --text-primary: #111317;
+            --text-secondary: #373a42;
+            --text-muted: #555963;
+            --accent: #4f5be3;
+            --accent-hover: #3e49c9;
+            --accent-soft: rgba(79, 91, 227, 0.13);
+            --accent-border: rgba(79, 91, 227, 0.42);
+            --accent-text: #3742b8;
+            --green: #178042;
+            --green-soft: rgba(23, 128, 66, 0.13);
+            --green-text: #0f5c2e;
+            --red: #c4272c;
+            --red-soft: rgba(196, 39, 44, 0.12);
+            --red-text: #961a1f;
+            --amber: #b45309;
+            --amber-soft: rgba(217, 119, 6, 0.15);
+            --amber-border: rgba(217, 119, 6, 0.45);
+            --amber-text: #92400e;
+            --warm: #c25e00;
+            --warm-soft: rgba(217, 119, 6, 0.14);
+            --warm-border: rgba(194, 94, 0, 0.42);
+            --warm-text: #9a3412;
+            --coral: #be123c;
+            --coral-soft: rgba(190, 18, 60, 0.12);
+            --teal: #0369a1;
+            --code-bg: #ebe7e0;
+        }
+
+        body.theme-dusk {
+            --bg-rail: #171326;
+            --bg-sidebar: #221c38;
+            --bg-user-panel: #1b162e;
+            --bg-canvas: #2a2244;
+            --bg-card: #221c3a;
+            --bg-elevated: #18142b;
+            --bg-input: #171328;
+            --bg-table-head: #1d1732;
+            --bg-stripe: rgba(255, 240, 220, 0.03);
+            --bg-modifier-hover: rgba(244, 162, 138, 0.12);
+            --bg-modifier-selected: rgba(139, 92, 246, 0.28);
+            --border-subtle: rgba(235, 210, 255, 0.14);
+            --border-strong: #473b73;
+            --text-primary: #faf7ff;
+            --text-secondary: #dfd7f8;
+            --text-muted: #beb2e8;
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-soft: rgba(139, 92, 246, 0.24);
+            --accent-border: rgba(196, 181, 253, 0.55);
+            --accent-text: #ede9fe;
+            --warm: #f59e0b;
+            --warm-soft: rgba(245, 158, 11, 0.18);
+            --warm-border: rgba(251, 191, 36, 0.48);
+            --warm-text: #fde68a;
+            --coral: #fb7185;
+            --coral-soft: rgba(251, 113, 133, 0.18);
+            --code-bg: #171328;
         }
 
         * {
@@ -28,356 +188,800 @@
         }
 
         body {
-            background-color: var(--bg-primary);
+            background-color: var(--bg-canvas);
             color: var(--text-primary);
             font-family: var(--font-family);
-            line-height: 1.6;
-            padding: 24px;
+            line-height: 1.5;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        code {
+            background-color: var(--code-bg);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+        }
+
+        .discord-shell {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ================= 1. DISCORD CHANNEL SIDEBAR ================= */
+        .channel-sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border-subtle);
+            z-index: 40;
+            transition: transform 0.25s ease;
+        }
+
+        .server-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+
+        .server-name {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .channel-list {
+            flex: 1;
+            padding: 12px 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .channel-category {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            padding: 14px 8px 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .channel-category:first-child {
+            padding-top: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-modifier-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--bg-modifier-selected);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            opacity: 0.92;
+        }
+
+        #nav-classifier svg { color: var(--accent-text); }
+        #nav-user svg { color: var(--green-text); }
+        #nav-log svg { color: var(--warm-text); }
+        #nav-settings svg { color: var(--teal); }
+        #nav-about svg { color: var(--coral); }
+
+        /* Bottom User Dock (Discord style) */
+        .user-dock {
+            height: 56px;
+            padding: 0 10px;
+            background-color: var(--bg-user-panel);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .dock-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .dock-profile:hover {
+            background-color: var(--bg-modifier-hover);
+        }
+
+        .avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .status-dot {
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 2px solid var(--bg-user-panel);
+            background-color: #80848e;
+        }
+
+        .status-dot.online {
+            background-color: var(--green);
+        }
+
+        .dock-user-text {
+            min-width: 0;
+        }
+
+        .dock-user-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .dock-user-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        /* ================= 2. MAIN CHAT / CHANNEL VIEWPORT ================= */
+        .main-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background-color: var(--bg-canvas);
+        }
+
+        .channel-header {
+            height: 48px;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+            background-color: var(--bg-canvas);
+        }
+
+        .channel-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .channel-hash {
+            color: var(--text-muted);
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .channel-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .channel-divider {
+            width: 1px;
+            height: 20px;
+            background-color: var(--border-strong);
+        }
+
+        .channel-topic {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .mobile-menu-btn:hover {
+            background: var(--bg-modifier-hover);
+            color: var(--text-primary);
+        }
+
+        .channel-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1060px;
             margin: 0 auto;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 32px;
-            padding: 24px 0 16px;
-            border-bottom: 1px solid var(--border-color);
+        .view-panel {
+            display: none;
         }
 
-        h1 {
-            font-size: 2.2rem;
+        .view-panel.active {
+            display: block;
+        }
+
+        /* Discord-styled Embed / Card */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 20px 22px;
+            margin-bottom: 18px;
+        }
+
+        .embed-card {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card-title {
+            font-size: 1.08rem;
             font-weight: 700;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, #60a5fa, #a855f7);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: var(--text-primary);
+        }
+
+        .hero-header {
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+        }
+
+        .hero-header::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            width: 96px;
+            height: 3px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--warm));
+        }
+
+        .hero-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 4px;
         }
 
         .subtitle {
             color: var(--text-secondary);
-            font-size: 1.05rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
-        }
-
-        .card-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            font-size: 0.93rem;
         }
 
         .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
-        .badge-info {
-            background-color: rgba(59, 130, 246, 0.2);
-            color: #93c5fd;
-            border: 1px solid rgba(59, 130, 246, 0.4);
+        .badge-info,
+        .badge-purple {
+            background-color: var(--accent-soft);
+            color: var(--accent-text);
+            border: 1px solid var(--accent-border);
         }
 
         .badge-success {
-            background-color: rgba(34, 197, 94, 0.2);
-            color: #86efac;
-            border: 1px solid rgba(34, 197, 94, 0.4);
+            background-color: var(--green-soft);
+            color: var(--green-text);
+            border: 1px solid rgba(35, 165, 90, 0.35);
         }
 
         .badge-danger {
-            background-color: rgba(239, 68, 68, 0.2);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
+            background-color: var(--red-soft);
+            color: var(--red-text);
+            border: 1px solid rgba(218, 55, 60, 0.4);
         }
 
         .badge-warning {
-            background-color: rgba(245, 158, 11, 0.2);
-            color: #fde047;
-            border: 1px solid rgba(245, 158, 11, 0.4);
+            background-color: var(--amber-soft);
+            color: var(--amber-text);
+            border: 1px solid rgba(240, 178, 50, 0.4);
         }
 
-        .badge-purple {
-            background-color: rgba(168, 85, 247, 0.2);
-            color: #d8b4fe;
-            border: 1px solid rgba(168, 85, 247, 0.4);
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
         }
 
-        /* Model Selector Box */
+        .info-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--bg-elevated);
+            padding: 13px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            border-top: 2px solid var(--accent);
+        }
+
+        .info-step:nth-child(2) {
+            border-top-color: var(--warm);
+        }
+
+        .info-step:nth-child(3) {
+            border-top-color: var(--green);
+        }
+
+        .step-num {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .info-step:nth-child(2) .step-num {
+            background: var(--warm);
+            color: #111317;
+        }
+
+        .info-step:nth-child(3) .step-num {
+            background: var(--green);
+        }
+
+        /* Model Selector */
         .model-selector-box {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--border-color);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 20px;
+            padding: 14px;
+            margin-bottom: 18px;
         }
 
         .model-options {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
             gap: 12px;
             margin-top: 8px;
         }
 
         .model-option-card {
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-strong);
             border-radius: 8px;
-            padding: 12px 16px;
+            padding: 12px 14px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
             display: flex;
             align-items: flex-start;
-            gap: 12px;
-            background: var(--bg-secondary);
+            gap: 10px;
+            background: var(--bg-card);
         }
 
         .model-option-card:hover {
-            border-color: var(--accent-blue);
+            border-color: var(--accent);
         }
 
         .model-option-card.selected {
-            border-color: var(--accent-purple);
-            background: rgba(168, 85, 247, 0.1);
-            box-shadow: 0 0 0 1px var(--accent-purple);
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: 0 0 0 1px var(--accent);
         }
 
         .model-option-card input[type="radio"] {
             margin-top: 4px;
+            accent-color: var(--accent);
+        }
+
+        /* Upload Mode Switcher & Slots */
+        .segmented-tabs {
+            display: inline-flex;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 3px;
+            margin-bottom: 16px;
+            gap: 4px;
+        }
+
+        .seg-btn {
+            padding: 6px 14px;
+            border-radius: 4px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .seg-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .seg-btn.active {
+            background: var(--accent);
+            color: #ffffff;
         }
 
         .file-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
         }
 
         .file-slot {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px dashed var(--border-color);
+            background: var(--bg-elevated);
+            border: 1px dashed var(--border-strong);
             border-radius: 8px;
-            padding: 16px;
-            transition: border-color 0.2s ease;
+            padding: 14px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .file-slot.slot-memory:hover {
+            border-color: var(--accent-border);
+        }
+
+        .file-slot.slot-storage {
+            border-color: var(--warm-border);
+            background: linear-gradient(180deg, var(--warm-soft), var(--bg-elevated) 42%);
         }
 
         .file-slot.has-file {
-            border-color: var(--accent-green);
-            background: rgba(34, 197, 94, 0.05);
+            border-color: var(--green);
+            background: var(--green-soft);
         }
 
         .file-label {
             font-weight: 600;
-            margin-bottom: 4px;
+            font-size: 0.92rem;
+            margin-bottom: 3px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         .file-desc {
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            margin-bottom: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .zip-dropzone {
+            background: var(--bg-elevated);
+            border: 2px dashed var(--border-strong);
+            border-radius: 8px;
+            padding: 28px 20px;
+            text-align: center;
+            margin-bottom: 18px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .zip-dropzone.has-file {
+            border-color: var(--green);
+            background: var(--green-soft);
         }
 
         input[type="file"] {
             width: 100%;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-secondary);
         }
 
         input[type="file"]::file-selector-button {
-            background-color: var(--bg-secondary);
+            background-color: var(--bg-card);
             color: var(--text-primary);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-strong);
             padding: 6px 12px;
-            border-radius: 6px;
+            border-radius: 4px;
             cursor: pointer;
-            margin-right: 12px;
-            font-size: 0.85rem;
+            margin-right: 10px;
+            font-size: 0.83rem;
+            font-weight: 600;
         }
 
         input[type="file"]::file-selector-button:hover {
-            background-color: var(--border-color);
+            background-color: var(--bg-modifier-hover);
         }
 
         .actions {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-color);
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
         }
 
         .btn {
-            padding: 10px 20px;
-            border-radius: 8px;
+            padding: 9px 16px;
+            border-radius: 4px;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             cursor: pointer;
             border: none;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
+            font-family: inherit;
         }
 
         .btn-primary {
-            background-color: var(--accent-blue);
-            color: white;
+            background-color: var(--accent);
+            color: #ffffff;
         }
 
         .btn-primary:hover {
-            background-color: var(--accent-blue-hover);
+            background-color: var(--accent-hover);
         }
 
         .btn-secondary {
-            background-color: var(--bg-secondary);
+            background-color: var(--bg-modifier-hover);
             color: var(--text-primary);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-strong);
         }
 
         .btn-secondary:hover {
-            background-color: var(--border-color);
+            background-color: var(--bg-modifier-selected);
         }
 
+        .btn-danger {
+            background-color: var(--red);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        /* Results */
         .verdict-banner {
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 24px;
+            border-radius: 8px;
+            padding: 20px 22px;
+            margin-bottom: 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border: 2px solid transparent;
+            gap: 16px;
+            flex-wrap: wrap;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-left-width: 5px;
         }
 
         .verdict-banner.ransomware {
-            background-color: rgba(239, 68, 68, 0.15);
-            border-color: var(--accent-red);
+            border-left-color: var(--red);
+            background-color: var(--red-soft);
         }
 
         .verdict-banner.benign {
-            background-color: rgba(34, 197, 94, 0.15);
-            border-color: var(--accent-green);
+            border-left-color: var(--green);
+            background-color: var(--green-soft);
         }
 
         .verdict-title {
-            font-size: 1.8rem;
+            font-size: 1.45rem;
             font-weight: 800;
-            letter-spacing: -0.5px;
         }
 
         .verdict-banner.ransomware .verdict-title {
-            color: #fca5a5;
+            color: var(--red-text);
         }
 
         .verdict-banner.benign .verdict-title {
-            color: #86efac;
+            color: var(--green-text);
         }
 
         .verdict-desc {
             color: var(--text-secondary);
-            font-size: 0.95rem;
-            margin-top: 4px;
+            font-size: 0.9rem;
+            margin-top: 3px;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
         }
 
         .stat-box {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-top: 2px solid var(--accent-border);
+            border-radius: 6px;
+            padding: 14px;
         }
 
+        .stat-box:nth-child(2) { border-top-color: var(--teal); }
+        .stat-box:nth-child(3) { border-top-color: var(--warm); }
+        .stat-box:nth-child(4) { border-top-color: var(--coral); }
+
         .stat-label {
-            font-size: 0.8rem;
+            font-size: 0.74rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
         }
 
         .stat-value {
-            font-size: 1.6rem;
+            font-size: 1.45rem;
             font-weight: 700;
+            color: var(--text-primary);
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             text-align: left;
         }
 
         th {
-            background-color: rgba(15, 23, 42, 0.8);
+            background-color: var(--bg-table-head);
             color: var(--text-secondary);
-            font-weight: 600;
-            padding: 12px;
-            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-strong);
         }
 
         td {
-            padding: 12px;
-            border-bottom: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: var(--bg-stripe);
+        }
+
+        .gpa-code {
+            color: var(--warm-text);
+            border: 1px solid var(--warm-border);
+        }
+
+        body.compact-tables th,
+        body.compact-tables td {
+            padding: 6px 10px;
+            font-size: 0.82rem;
         }
 
         tr:hover {
-            background-color: rgba(255, 255, 255, 0.02);
+            background-color: var(--bg-modifier-hover);
         }
 
         .progress-bar-container {
             width: 100%;
-            height: 10px;
-            background-color: #334155;
+            height: 8px;
+            background-color: var(--bg-elevated);
             border-radius: 9999px;
             overflow: hidden;
-            margin-top: 8px;
+            margin-top: 6px;
         }
 
         .progress-bar {
             height: 100%;
-            transition: width 0.4s ease;
+            transition: width 0.35s ease;
         }
 
         .loader {
             display: none;
             text-align: center;
-            padding: 40px;
+            padding: 36px;
         }
 
         .spinner {
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            width: 44px;
-            height: 44px;
+            border: 4px solid var(--border-strong);
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            border-left-color: var(--accent-blue);
-            animation: spin 1s linear infinite;
-            margin: 0 auto 16px;
+            border-left-color: var(--accent);
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 14px;
         }
 
         @keyframes spin {
@@ -387,366 +991,1508 @@
 
         .table-responsive {
             overflow-x: auto;
-            max-height: 450px;
+            max-height: 440px;
         }
 
         .tag-pill {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
+            font-size: 0.74rem;
+            font-weight: 700;
             font-family: monospace;
         }
 
         .tag-mal {
-            background: #7f1d1d;
-            color: #fecaca;
+            background: var(--red-soft);
+            color: var(--red-text);
         }
 
         .tag-ben {
-            background: #14532d;
-            color: #bbf7d0;
+            background: var(--green-soft);
+            color: var(--green-text);
         }
 
-        .info-step {
-            display: flex;
-            align-items: flex-start;
+        /* Forms & Discord Theme Swatches */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        .form-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 9px 11px;
+            border-radius: 4px;
+            font-size: 0.92rem;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
             gap: 12px;
-            margin-bottom: 12px;
+            margin-top: 8px;
+            margin-bottom: 18px;
         }
 
-        .step-num {
-            background: #334155;
-            color: #93c5fd;
-            font-weight: bold;
-            width: 24px;
-            height: 24px;
+        .theme-card {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 12px 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .theme-card:hover {
+            border-color: var(--accent);
+        }
+
+        .theme-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .theme-swatch {
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
+            border: 2px solid var(--border-strong);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-card-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .setting-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 0.8rem;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 16px;
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 24px;
             flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #80848e;
+            transition: 0.2s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.2s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--green);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(18px);
+        }
+
+        .alert-banner {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+
+        .alert-banner.success {
+            display: block;
+            background: var(--green-soft);
+            border: 1px solid rgba(35, 165, 90, 0.4);
+            color: var(--green-text);
+        }
+
+        .alert-banner.error {
+            display: block;
+            background: var(--red-soft);
+            border: 1px solid rgba(218, 55, 60, 0.4);
+            color: var(--red-text);
+        }
+
+        .log-empty-state {
+            padding: 36px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            border: 1px dashed var(--border-strong);
+            border-radius: 6px;
+            background: var(--bg-elevated);
+        }
+
+        .about-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .about-meta-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 12px 14px;
+        }
+
+        .about-meta-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .about-meta-value {
+            font-size: 0.96rem;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .hidden-col {
+            display: none;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 35;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                overflow: auto;
+                height: auto;
+            }
+            .discord-shell {
+                height: auto;
+                min-height: 100vh;
+            }
+            .channel-sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+            }
+            .discord-shell.sidebar-open .channel-sidebar {
+                transform: translateX(0);
+            }
+            .discord-shell.sidebar-open .sidebar-backdrop {
+                display: block;
+            }
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+            .channel-topic,
+            .channel-divider {
+                display: none;
+            }
+            .channel-scroll {
+                padding: 16px;
+            }
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>RanSMAP Ransomware Classifier App</h1>
-            <p class="subtitle">
-                Ingests 6 low-level telemetry CSV files, executes the exact preprocessing pipeline from the study, 
-                and evaluates ransomware activity using your choice of models.
-            </p>
-        </header>
+<body class="theme-dark">
+    <div class="discord-shell" id="discordShell">
+        <div class="sidebar-backdrop" onclick="closeSidebar()"></div>
 
-        <!-- Pipeline Information Card -->
-        <div class="card">
-            <div class="card-title">
-                <span>RanSMAP Preprocessing & Inference Architecture</span>
-                <span class="badge badge-info">Multi-Model Pipeline</span>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                <div class="info-step">
-                    <div class="step-num">1</div>
-                    <div>
-                        <strong>Input 6 CSV Telemetry Files</strong>
-                        <div style="color: var(--text-secondary); font-size: 0.85rem;">
-                            4 Memory files (<code>mem_read</code>, <code>mem_write</code>, <code>mem_exec</code>, <code>mem_readwrite</code>) + 2 Storage files (<code>ata_read</code>, <code>ata_write</code>).
-                        </div>
-                    </div>
-                </div>
-                <div class="info-step">
-                    <div class="step-num">2</div>
-                    <div>
-                        <strong>Data Cleaning & Extraction</strong>
-                        <div style="color: var(--text-secondary); font-size: 0.85rem;">
-                            Cleans missing values (<code>dropna</code>), parses hex GPA addresses, extracts <code>[GPA, size, entropy, type]</code>.
-                        </div>
-                    </div>
-                </div>
-                <div class="info-step">
-                    <div class="step-num">3</div>
-                    <div>
-                        <strong>Classifier Selection</strong>
-                        <div style="color: var(--text-secondary); font-size: 0.85rem;">
-                            Choose between the <strong>Temporal-Aware Transformer (96.5% F1)</strong> or the <strong>Baseline Bagging Ensemble (63.9%)</strong>.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- File Upload Section -->
-        <div class="card">
-            <div class="card-title">
-                <span>Upload 6 CSV Files & Select Model</span>
-                <span class="badge badge-purple">Inference Configuration</span>
+        <!-- 1. Discord Channel Sidebar -->
+        <aside class="channel-sidebar" aria-label="Channel Sidebar">
+            <div class="server-header">
+                <span class="server-name">RanSMAP Detector</span>
+                <span class="badge badge-info" style="font-size: 0.65rem;">v1.2</span>
             </div>
 
-            <!-- Model Selection -->
-            <div class="model-selector-box">
-                <div style="font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Select Prediction Model:</div>
-                <div class="model-options">
-                    <label class="model-option-card selected" id="card-temporal">
-                        <input type="radio" name="model_choice" value="temporal_transformer" checked onchange="selectModel('temporal_transformer')">
-                        <div>
-                            <div style="font-weight: 600; color: #d8b4fe; display: flex; align-items: center; gap: 8px;">
-                                Temporal-Aware Transformer
-                                <span class="badge badge-purple" style="font-size: 0.7rem;">96.5% F1 (Recommended)</span>
-                            </div>
-                            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
-                                Single Optimized Transformer Encoder with multi-scale harmonic temporal positional encodings. Disambiguates burst patterns.
-                            </div>
-                        </div>
-                    </label>
+            <nav class="channel-list" aria-label="Channels">
+                <div class="channel-category">Telemetry</div>
+                <button type="button" class="nav-item active" id="nav-classifier" onclick="switchView('classifier')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+                    <span>Classifier</span>
+                </button>
 
-                    <label class="model-option-card" id="card-baseline">
-                        <input type="radio" name="model_choice" value="baseline" onchange="selectModel('baseline')">
-                        <div>
-                            <div style="font-weight: 600; color: #93c5fd; display: flex; align-items: center; gap: 8px;">
-                                Baseline Bagging Classifier
-                                <span class="badge badge-info" style="font-size: 0.7rem;">63.9% Accuracy</span>
-                            </div>
-                            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
-                                Classical ensemble model from notebook Cell 165 (10 Decision Trees with StandardScaler).
-                            </div>
-                        </div>
-                    </label>
+                <div class="channel-category">System &amp; Account</div>
+                <button type="button" class="nav-item" id="nav-user" onclick="switchView('user')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>User</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-log" onclick="switchView('log')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>Log</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-settings" onclick="switchView('settings')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </button>
+                <button type="button" class="nav-item" id="nav-about" onclick="switchView('about')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>About</span>
+                </button>
+            </nav>
+
+            <!-- Discord User Dock -->
+            <div class="user-dock">
+                <div class="dock-profile" onclick="switchView('user')" title="Manage Account">
+                    <div class="avatar-wrap">
+                        <div class="avatar-circle" id="sidebarAvatar">G</div>
+                        <span class="status-dot" id="sidebarStatusDot"></span>
+                    </div>
+                    <div class="dock-user-text">
+                        <div class="dock-user-name" id="sidebarUserName">Guest</div>
+                        <div class="dock-user-sub" id="sidebarUserStatus">Guest session</div>
+                    </div>
                 </div>
             </div>
+        </aside>
 
-            <form id="uploadForm" enctype="multipart/form-data">
-                <input type="hidden" name="model" id="formModelInput" value="temporal_transformer">
-
-                <div class="file-grid">
-                    <div class="file-slot" id="slot-0">
-                        <div class="file-label">
-                            <span>1. mem_read.csv</span>
-                            <span class="badge badge-info">Memory</span>
-                        </div>
-                        <div class="file-desc">Process memory page read access events</div>
-                        <input type="file" name="file_0" accept=".csv" required onchange="highlightSlot(this, 'slot-0')">
-                    </div>
-
-                    <div class="file-slot" id="slot-1">
-                        <div class="file-label">
-                            <span>2. mem_write.csv</span>
-                            <span class="badge badge-info">Memory</span>
-                        </div>
-                        <div class="file-desc">Memory modification / page write events</div>
-                        <input type="file" name="file_1" accept=".csv" required onchange="highlightSlot(this, 'slot-1')">
-                    </div>
-
-                    <div class="file-slot" id="slot-2">
-                        <div class="file-label">
-                            <span>3. mem_exec.csv</span>
-                            <span class="badge badge-info">Memory</span>
-                        </div>
-                        <div class="file-desc">Instruction fetch / code execution events</div>
-                        <input type="file" name="file_2" accept=".csv" required onchange="highlightSlot(this, 'slot-2')">
-                    </div>
-
-                    <div class="file-slot" id="slot-3">
-                        <div class="file-label">
-                            <span>4. mem_readwrite.csv</span>
-                            <span class="badge badge-info">Memory</span>
-                        </div>
-                        <div class="file-desc">Combined read/write operations</div>
-                        <input type="file" name="file_3" accept=".csv" required onchange="highlightSlot(this, 'slot-3')">
-                    </div>
-
-                    <div class="file-slot" id="slot-4">
-                        <div class="file-label">
-                            <span>5. ata_read.csv</span>
-                            <span class="badge badge-warning">Storage</span>
-                        </div>
-                        <div class="file-desc">ATA disk sector read telemetry (auxiliary)</div>
-                        <input type="file" name="file_4" accept=".csv" required onchange="highlightSlot(this, 'slot-4')">
-                    </div>
-
-                    <div class="file-slot" id="slot-5">
-                        <div class="file-label">
-                            <span>6. ata_write.csv</span>
-                            <span class="badge badge-warning">Storage</span>
-                        </div>
-                        <div class="file-desc">ATA disk sector write telemetry (auxiliary)</div>
-                        <input type="file" name="file_5" accept=".csv" required onchange="highlightSlot(this, 'slot-5')">
-                    </div>
-                </div>
-
-                <div class="actions">
-                    <button type="submit" class="btn btn-primary">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                        Run Preprocessor & Classifier
+        <!-- 3. Main Channel Viewport -->
+        <div class="main-stage">
+            <header class="channel-header">
+                <div class="channel-header-left">
+                    <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Open Navigation">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
+                    <span class="channel-hash">#</span>
+                    <span class="channel-title" id="headerChannelTitle">classifier</span>
+                    <span class="channel-divider"></span>
+                    <span class="channel-topic" id="headerChannelTopic">Upload 6 CSV telemetry files or a ZIP archive to classify ransomware activity</span>
+                </div>
+                <span class="badge badge-info" id="headerModelBadge">Temporal-Aware Transformer</span>
+            </header>
 
-                    <div style="display: flex; gap: 8px;">
-                        <button type="button" class="btn btn-secondary" onclick="loadSample('benign')">
-                            Load Benign Sample (Firefox/Zip)
-                        </button>
-                        <button type="button" class="btn btn-secondary" onclick="loadSample('ransomware')">
-                            Load Ransomware Sample (WannaCry/Conti)
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
+            <main class="channel-scroll">
+                <div class="container">
+                    <!-- ================= CLASSIFIER VIEW ================= -->
+                    <section id="view-classifier" class="view-panel active">
+                        <div class="hero-header">
+                            <h1>RanSMAP Ransomware Classifier App</h1>
+                            <p class="subtitle">
+                                Ingests 6 low-level telemetry CSV files (individually or as a single ZIP archive), executes the preprocessing pipeline,
+                                and evaluates ransomware activity using your selected model.
+                            </p>
+                        </div>
 
-        <!-- Loading Spinner -->
-        <div class="card loader" id="loader">
-            <div class="spinner"></div>
-            <h3 id="loaderTitle">Preprocessing Telemetry and Running Classifier...</h3>
-            <p style="color: var(--text-secondary); margin-top: 8px;">Cleaning rows, parsing addresses, scaling features, predicting ransomware confidence.</p>
-        </div>
+                        <!-- Architecture Embed Card -->
+                        <div class="card embed-card">
+                            <div class="card-title">
+                                <span>RanSMAP Preprocessing &amp; Inference Architecture</span>
+                                <span class="badge badge-info">Multi-Model Pipeline</span>
+                            </div>
+                            <div class="info-grid">
+                                <div class="info-step">
+                                    <div class="step-num">1</div>
+                                    <div>
+                                        <strong>Input 6 CSVs or ZIP Archive</strong>
+                                        <div style="color: var(--text-secondary); font-size: 0.82rem;">
+                                            4 Memory files (<code>mem_read</code>, <code>mem_write</code>, <code>mem_exec</code>, <code>mem_readwrite</code>) + 2 Storage files (<code>ata_read</code>, <code>ata_write</code>).
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="info-step">
+                                    <div class="step-num">2</div>
+                                    <div>
+                                        <strong>Data Cleaning &amp; Extraction</strong>
+                                        <div style="color: var(--text-secondary); font-size: 0.82rem;">
+                                            Cleans missing values (<code>dropna</code>), parses hex GPA addresses, extracts <code>[GPA, size, entropy, type]</code>.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="info-step">
+                                    <div class="step-num">3</div>
+                                    <div>
+                                        <strong>Temporal Transformer Inference</strong>
+                                        <div style="color: var(--text-secondary); font-size: 0.82rem;">
+                                            Evaluates memory access sequences with the <strong>Temporal-Aware Transformer (96.5% F1)</strong> using harmonic timestamps.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-        <!-- Results Container -->
-        <div id="resultsArea" style="display: none;">
-            <!-- Overall Verdict Banner -->
-            <div id="verdictBanner" class="verdict-banner">
-                <div>
-                    <div style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">Overall Sample Classification</div>
-                    <div id="verdictTitle" class="verdict-title">RANSOMWARE DETECTED</div>
-                    <div id="verdictSubtitle" class="verdict-desc">High concentration of anomalous memory access events detected across workload files.</div>
-                    <div style="margin-top: 8px; font-size: 0.85rem; color: #cbd5e1;">
-                        Evaluated with: <strong id="modelUsedName" style="color: #d8b4fe;">Temporal-Aware Transformer</strong>
-                    </div>
-                </div>
-                <div style="text-align: right;">
-                    <div id="riskLevelBadge" class="badge" style="font-size: 1rem; padding: 6px 16px;">CRITICAL RISK</div>
-                    <div style="margin-top: 6px; font-size: 0.9rem; color: var(--text-secondary);">
-                        Model Confidence: <strong id="overallConfidence">95.4%</strong>
-                    </div>
-                </div>
-            </div>
+                        <!-- File Upload & Model Config Card -->
+                        <div class="card">
+                            <div class="card-title">
+                                <span>Upload 6 CSV Files</span>
+                                <span class="badge badge-info">CSV Slots or ZIP Bundle</span>
+                            </div>
 
-            <!-- Preprocessing & Statistics Summary -->
-            <div class="card">
-                <div class="card-title">
-                    <span>Preprocessing & Execution Metrics</span>
-                    <span class="badge badge-info" id="modelBadgeSummary">Model Summary</span>
-                </div>
-                <div class="stats-grid">
-                    <div class="stat-box">
-                        <div class="stat-label">Files Processed</div>
-                        <div class="stat-value" id="statFiles">6</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">4 Memory, 2 Storage</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Memory Operations</div>
-                        <div class="stat-value" id="statMemOps">0</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Features Scaled</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Dropped Missing Rows</div>
-                        <div class="stat-value" id="statDropped">0</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Data Cleaned</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Ransomware Ratio</div>
-                        <div class="stat-value" id="statRansomRatio">0%</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Operations Flagged</div>
-                    </div>
-                </div>
+                            <!-- Active Model Info -->
+                            <div class="model-selector-box">
+                                <div style="font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary);">Active Prediction Model</div>
+                                <div class="model-options">
+                                    <div class="model-option-card selected" id="card-temporal">
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--accent-text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                                Temporal-Aware Transformer
+                                                <span class="badge badge-info" style="font-size: 0.68rem;">96.5% F1</span>
+                                            </div>
+                                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 3px;">
+                                                Single Optimized Transformer Encoder with multi-scale harmonic temporal positional encodings.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
-                <div style="margin-top: 24px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px;">
-                        <span>Operations Breakdown: <strong id="benignCountText">0</strong> Benign vs <strong id="ransomCountText">0</strong> Malicious</span>
-                        <span id="ratioText">0% Ransomware</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div id="progressBar" class="progress-bar" style="width: 0%; background-color: var(--accent-red);"></div>
-                    </div>
-                </div>
-            </div>
+                            <form id="uploadForm" enctype="multipart/form-data">
+                                <input type="hidden" name="model" id="formModelInput" value="temporal_transformer">
 
-            <!-- Per-File Analysis Table -->
-            <div class="card">
-                <div class="card-title">
-                    <span>File Telemetry & Operations Breakdown</span>
-                    <span class="badge badge-info">6 Files</span>
-                </div>
-                <div class="table-responsive">
-                    <table id="fileMetricsTable">
-                        <thead>
-                            <tr>
-                                <th>CSV Filename</th>
-                                <th>Role</th>
-                                <th>Operations</th>
-                                <th>Malicious Ops</th>
-                                <th>Benign Ops</th>
-                                <th>Malicious Ratio</th>
-                                <th>Confidence</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
+                                <!-- Upload Mode Toggle & Teach Mode Toggle -->
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+                                    <div class="segmented-tabs" style="margin-bottom: 0;" role="tablist" aria-label="Upload Mode">
+                                        <button type="button" class="seg-btn active" id="modeCsvBtn" onclick="setUploadMode('csv')">6 Individual CSVs</button>
+                                        <button type="button" class="seg-btn" id="modeZipBtn" onclick="setUploadMode('zip')">Single ZIP Archive (.zip)</button>
+                                    </div>
 
-            <!-- Memory Architecture Breakdown -->
-            <div class="card">
-                <div class="card-title">
-                    <span>Memory Architecture Breakdown (Page Types)</span>
-                </div>
-                <div class="table-responsive">
-                    <table id="typeBreakdownTable">
-                        <thead>
-                            <tr>
-                                <th>Page Type / Architecture</th>
-                                <th>Operations Count</th>
-                                <th>Malicious Predictions</th>
-                                <th>Ransomware Rate</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
+                                    <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer; background: var(--bg-elevated); border: 1px solid var(--warm-border); padding: 6px 12px; border-radius: 6px;">
+                                        <span style="font-size: 0.84rem; font-weight: 600; color: var(--warm-text);">Upload New Ransomware / Labeled Sample</span>
+                                        <span class="toggle-switch" style="width: 38px; height: 21px;">
+                                            <input type="checkbox" id="teachModeToggle" onchange="toggleTeachMode(this.checked)">
+                                            <span class="toggle-slider"></span>
+                                        </span>
+                                    </label>
+                                </div>
 
-            <!-- Sample Data Preview Table -->
-            <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                    <div class="card-title" style="margin-bottom: 0;">
-                        <span>Inference Results Preview (First 100 Operations)</span>
-                    </div>
-                    <button class="btn btn-secondary" onclick="downloadPredictions()" style="padding: 8px 16px; font-size: 0.85rem;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                        Download Full Predictions CSV
-                    </button>
+                                <!-- Teach Mode Configuration (Hidden unless toggle is ON) -->
+                                <div id="teachModePanel" style="display: none; background: var(--warm-soft); border: 1px solid var(--warm-border); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+                                    <div style="font-weight: 700; font-size: 0.88rem; color: var(--warm-text); margin-bottom: 8px;">
+                                        Add Reference Signature to Frozen Transformer Memory (No Retraining Needed)
+                                    </div>
+                                    <div class="form-grid" style="margin-bottom: 0;">
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label class="form-label" for="teachLabelSelect">Workload Ground-Truth Label</label>
+                                            <select class="form-control" id="teachLabelSelect">
+                                                <option value="1">Ransomware (Malicious)</option>
+                                                <option value="0">Benign (Safe Application)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label class="form-label" for="teachSampleName">Workload / Family Name (Optional)</label>
+                                            <input class="form-control" id="teachSampleName" type="text" placeholder="e.g. LockBit_v3 or CustomBackup">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="teachAlert" class="alert-banner"></div>
+
+                                <!-- 6 Individual CSV Slots -->
+                                <div id="csvSlotsContainer" class="file-grid">
+                                    <div class="file-slot slot-memory" id="slot-0">
+                                        <div class="file-label">
+                                            <span>1. mem_read.csv</span>
+                                            <span class="badge badge-info">Memory</span>
+                                        </div>
+                                        <div class="file-desc">Process memory page read access events</div>
+                                        <input type="file" name="file_0" id="input-file-0" accept=".csv" required onchange="highlightSlot(this, 'slot-0')">
+                                    </div>
+
+                                    <div class="file-slot slot-memory" id="slot-1">
+                                        <div class="file-label">
+                                            <span>2. mem_write.csv</span>
+                                            <span class="badge badge-info">Memory</span>
+                                        </div>
+                                        <div class="file-desc">Memory modification / page write events</div>
+                                        <input type="file" name="file_1" id="input-file-1" accept=".csv" required onchange="highlightSlot(this, 'slot-1')">
+                                    </div>
+
+                                    <div class="file-slot slot-memory" id="slot-2">
+                                        <div class="file-label">
+                                            <span>3. mem_exec.csv</span>
+                                            <span class="badge badge-info">Memory</span>
+                                        </div>
+                                        <div class="file-desc">Instruction fetch / code execution events</div>
+                                        <input type="file" name="file_2" id="input-file-2" accept=".csv" required onchange="highlightSlot(this, 'slot-2')">
+                                    </div>
+
+                                    <div class="file-slot slot-memory" id="slot-3">
+                                        <div class="file-label">
+                                            <span>4. mem_readwrite.csv</span>
+                                            <span class="badge badge-info">Memory</span>
+                                        </div>
+                                        <div class="file-desc">Combined read/write operations</div>
+                                        <input type="file" name="file_3" id="input-file-3" accept=".csv" required onchange="highlightSlot(this, 'slot-3')">
+                                    </div>
+
+                                    <div class="file-slot slot-storage" id="slot-4">
+                                        <div class="file-label">
+                                            <span>5. ata_read.csv</span>
+                                            <span class="badge badge-warning">Storage</span>
+                                        </div>
+                                        <div class="file-desc">ATA disk sector read telemetry (auxiliary)</div>
+                                        <input type="file" name="file_4" id="input-file-4" accept=".csv" required onchange="highlightSlot(this, 'slot-4')">
+                                    </div>
+
+                                    <div class="file-slot slot-storage" id="slot-5">
+                                        <div class="file-label">
+                                            <span>6. ata_write.csv</span>
+                                            <span class="badge badge-warning">Storage</span>
+                                        </div>
+                                        <div class="file-desc">ATA disk sector write telemetry (auxiliary)</div>
+                                        <input type="file" name="file_5" id="input-file-5" accept=".csv" required onchange="highlightSlot(this, 'slot-5')">
+                                    </div>
+                                </div>
+
+                                <!-- Single ZIP Upload Mode -->
+                                <div id="zipUploadContainer" class="zip-dropzone" style="display: none;">
+                                    <div style="font-weight: 700; margin-bottom: 6px; font-size: 1rem;">Upload ZIP Bundle Containing All 6 CSV Files</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">
+                                        Archive may contain <code>mem_read.csv</code>, <code>mem_write.csv</code>, <code>mem_exec.csv</code>, <code>mem_readwrite.csv</code>, <code>ata_read.csv</code>, and <code>ata_write.csv</code> (at root or inside a subfolder).
+                                    </div>
+                                    <div style="max-width: 420px; margin: 0 auto;">
+                                        <input type="file" name="zip_file" id="inputZipFile" accept=".zip" onchange="highlightZipSlot(this)">
+                                    </div>
+                                    <div id="zipSelectedMeta" style="margin-top: 10px; font-size: 0.82rem; color: var(--text-muted);">No archive selected</div>
+                                </div>
+
+                                <div class="actions">
+                                    <button type="submit" id="submitWorkloadBtn" class="btn btn-primary">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                                        <span id="submitWorkloadLabel">Run Preprocessor &amp; Classifier</span>
+                                    </button>
+
+                                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                        <button type="button" class="btn btn-secondary" style="border-color: rgba(35, 165, 90, 0.45);" onclick="loadSample('benign')">
+                                            Load Benign Sample (Firefox/Zip)
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" style="border-color: var(--warm-border);" onclick="loadSample('ransomware')">
+                                            Load Ransomware Sample (WannaCry/Conti)
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- Adaptive Reference Memory Status -->
+                            <div id="memoryBankPanel" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                                    <div style="font-size: 0.84rem; color: var(--text-secondary);">
+                                        <strong>Adaptive Embedding Memory:</strong>
+                                        <span id="memoryBankSummary">Loading...</span>
+                                    </div>
+                                    <button type="button" id="clearSamplesBtn" class="btn btn-secondary" style="display: none; padding: 4px 10px; font-size: 0.78rem;" onclick="clearCustomSamples()">
+                                        Clear Custom Samples
+                                    </button>
+                                </div>
+                                <div id="customSamplesList" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div class="card loader" id="loader">
+                            <div class="spinner"></div>
+                            <h3 id="loaderTitle">Preprocessing Telemetry and Running Classifier...</h3>
+                            <p style="color: var(--text-secondary); margin-top: 6px;">Cleaning rows, parsing addresses, scaling features, predicting ransomware confidence.</p>
+                        </div>
+
+                        <!-- Results Container -->
+                        <div id="resultsArea" style="display: none;">
+                            <div id="verdictBanner" class="verdict-banner">
+                                <div>
+                                    <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); font-weight: 700;">Overall Sample Classification</div>
+                                    <div id="verdictTitle" class="verdict-title">RANSOMWARE DETECTED</div>
+                                    <div id="verdictSubtitle" class="verdict-desc">High concentration of anomalous memory access events detected across workload files.</div>
+                                    <div style="margin-top: 6px; font-size: 0.84rem; color: var(--text-secondary);">
+                                        Evaluated with: <strong id="modelUsedName" style="color: var(--accent-text);">Temporal-Aware Transformer</strong>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div id="riskLevelBadge" class="badge" style="font-size: 0.9rem; padding: 5px 12px;">CRITICAL RISK</div>
+                                    <div style="margin-top: 6px; font-size: 0.88rem; color: var(--text-secondary);">
+                                        Model Confidence: <strong id="overallConfidence">95.4%</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title">
+                                    <span>Preprocessing &amp; Execution Metrics</span>
+                                    <span class="badge badge-info" id="modelBadgeSummary">Model Summary</span>
+                                </div>
+                                <div class="stats-grid">
+                                    <div class="stat-box">
+                                        <div class="stat-label">Files Processed</div>
+                                        <div class="stat-value" id="statFiles">6</div>
+                                        <div style="font-size: 0.74rem; color: var(--text-muted);">Telemetry Channels</div>
+                                    </div>
+                                    <div class="stat-box">
+                                        <div class="stat-label">Memory Operations</div>
+                                        <div class="stat-value" id="statMemOps">0</div>
+                                        <div style="font-size: 0.74rem; color: var(--text-muted);">Features Scaled</div>
+                                    </div>
+                                    <div class="stat-box">
+                                        <div class="stat-label">Dropped Missing Rows</div>
+                                        <div class="stat-value" id="statDropped">0</div>
+                                        <div style="font-size: 0.74rem; color: var(--text-muted);">Data Cleaned</div>
+                                    </div>
+                                    <div class="stat-box">
+                                        <div class="stat-label">Ransomware Ratio</div>
+                                        <div class="stat-value" id="statRansomRatio">0%</div>
+                                        <div style="font-size: 0.74rem; color: var(--text-muted);">Operations Flagged</div>
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 16px;">
+                                    <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px;">
+                                        <span>Operations Breakdown: <strong id="benignCountText">0</strong> Benign vs <strong id="ransomCountText">0</strong> Malicious</span>
+                                        <span id="ratioText">0% Ransomware</span>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div id="progressBar" class="progress-bar" style="width: 0%; background-color: var(--red);"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title">
+                                    <span>File Telemetry &amp; Operations Breakdown</span>
+                                    <span class="badge badge-info">Per-File Breakdown</span>
+                                </div>
+                                <div class="table-responsive">
+                                    <table id="fileMetricsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>CSV Filename</th>
+                                                <th>Role</th>
+                                                <th>Operations</th>
+                                                <th>Malicious Ops</th>
+                                                <th>Benign Ops</th>
+                                                <th>Malicious Ratio</th>
+                                                <th>Confidence</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title">
+                                    <span>Memory Architecture Breakdown (Page Types)</span>
+                                </div>
+                                <div class="table-responsive">
+                                    <table id="typeBreakdownTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Page Type / Architecture</th>
+                                                <th>Operations Count</th>
+                                                <th>Malicious Predictions</th>
+                                                <th>Ransomware Rate</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title">
+                                    <span id="previewHeaderTitle">Inference Results Preview</span>
+                                    <button type="button" class="btn btn-secondary" onclick="downloadPredictions()" style="padding: 6px 12px; font-size: 0.82rem;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                                        Download Full Predictions CSV
+                                    </button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table id="previewTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Source File</th>
+                                                <th id="thGpaHex">GPA (Hex)</th>
+                                                <th>GPA (Dec)</th>
+                                                <th>Size</th>
+                                                <th>Entropy</th>
+                                                <th>Page Type</th>
+                                                <th>Prediction</th>
+                                                <th>Confidence</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ================= USER ACCOUNT VIEW ================= -->
+                    <section id="view-user" class="view-panel">
+                        <div class="hero-header">
+                            <h1>User Account</h1>
+                            <p class="subtitle">Sign in, create an account, or update your analyst profile and personal defaults.</p>
+                        </div>
+
+                        <div id="authAlert" class="alert-banner"></div>
+
+                        <div id="authSignedOutCard" class="card embed-card">
+                            <div class="segmented-tabs">
+                                <button type="button" class="seg-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
+                                <button type="button" class="seg-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
+                            </div>
+
+                            <form id="loginForm" onsubmit="handleLogin(event)">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label" for="loginIdentifier">Username or Email</label>
+                                        <input class="form-control" id="loginIdentifier" type="text" required placeholder="analyst or analyst@example.com">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="loginPassword">Password</label>
+                                        <input class="form-control" id="loginPassword" type="password" required placeholder="Enter password">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Sign In</button>
+                            </form>
+
+                            <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label" for="regUsername">Username</label>
+                                        <input class="form-control" id="regUsername" type="text" required minlength="3" placeholder="e.g. jdoe">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="regEmail">Email</label>
+                                        <input class="form-control" id="regEmail" type="email" required placeholder="jdoe@example.com">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="regDisplayName">Display Name</label>
+                                        <input class="form-control" id="regDisplayName" type="text" placeholder="Jane Doe">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="regRole">Role</label>
+                                        <input class="form-control" id="regRole" type="text" value="Security Analyst">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="regPassword">Password</label>
+                                        <input class="form-control" id="regPassword" type="password" required minlength="6" placeholder="At least 6 characters">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Create Account</button>
+                            </form>
+                        </div>
+
+                        <div id="authSignedInCard" class="card embed-card" style="display: none;">
+                            <div class="card-title">
+                                <span>Signed-In Profile</span>
+                                <button type="button" class="btn btn-danger" onclick="handleLogout()">Sign Out</button>
+                            </div>
+
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <div class="stat-label">Username</div>
+                                    <div class="stat-value" style="font-size: 1.15rem;" id="profileUsername">-</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-label">Role</div>
+                                    <div class="stat-value" style="font-size: 1.15rem;" id="profileRoleBadge">-</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-label">Member Since</div>
+                                    <div class="stat-value" style="font-size: 1.05rem;" id="profileCreatedAt">-</div>
+                                </div>
+                            </div>
+
+                            <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileDisplayName">Display Name</label>
+                                        <input class="form-control" id="profileDisplayName" type="text" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileEmail">Email</label>
+                                        <input class="form-control" id="profileEmail" type="email" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileRole">Role</label>
+                                        <input class="form-control" id="profileRole" type="text">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileNewPassword">New Password (optional)</label>
+                                        <input class="form-control" id="profileNewPassword" type="password" minlength="6" placeholder="Leave blank to keep current password">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- ================= LOG VIEW ================= -->
+                    <section id="view-log" class="view-panel">
+                        <div class="hero-header">
+                            <h1>Log</h1>
+                            <p class="subtitle">History of previous software-check runs (saved to your account when signed in, or browser cookie for guests).</p>
+                        </div>
+
+                        <div id="logAlert" class="alert-banner"></div>
+
+                        <div class="card embed-card">
+                            <div class="card-title">
+                                <span>Software Check History</span>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <span class="badge badge-info" id="logStorageBadge">Guest Cookie</span>
+                                    <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.82rem;" onclick="loadLogs()">Refresh</button>
+                                    <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.82rem;" onclick="handleClearLogs()">Clear Logs</button>
+                                </div>
+                            </div>
+                            <div id="logOutputArea"></div>
+                        </div>
+                    </section>
+
+                    <!-- ================= SETTINGS VIEW ================= -->
+                    <section id="view-settings" class="view-panel">
+                        <div class="hero-header">
+                            <h1>Settings</h1>
+                            <p class="subtitle">Configure appearance theme (up to 5 Discord-style themes), classification defaults, and table display options.</p>
+                        </div>
+
+                        <div id="settingsAlert" class="alert-banner"></div>
+
+                        <div class="card embed-card">
+                            <div class="card-title">
+                                <span>Appearance &amp; Inference Preferences</span>
+                                <span class="badge badge-info" id="settingsOwnerBadge">Guest Defaults</span>
+                            </div>
+
+                            <form id="settingsForm" onsubmit="handleSaveSettings(event)">
+                                <!-- 5 Discord-Inspired Theme Options -->
+                                <div class="form-group">
+                                    <label class="form-label">Theme (5 Options)</label>
+                                    <div class="theme-grid" role="radiogroup" aria-label="Theme Options">
+                                        <div class="theme-card selected" id="theme-card-dark" onclick="selectTheme('dark')">
+                                            <div class="theme-swatch" style="background: linear-gradient(135deg, #313338 55%, #5865f2 55%);"></div>
+                                            <span class="theme-card-name">Dark</span>
+                                        </div>
+                                        <div class="theme-card" id="theme-card-ash" onclick="selectTheme('ash')">
+                                            <div class="theme-swatch" style="background: linear-gradient(135deg, #36393f 55%, #5865f2 55%);"></div>
+                                            <span class="theme-card-name">Ash</span>
+                                        </div>
+                                        <div class="theme-card" id="theme-card-onyx" onclick="selectTheme('onyx')">
+                                            <div class="theme-swatch" style="background: linear-gradient(135deg, #0b0c0e 55%, #5865f2 55%);"></div>
+                                            <span class="theme-card-name">Onyx</span>
+                                        </div>
+                                        <div class="theme-card" id="theme-card-light" onclick="selectTheme('light')">
+                                            <div class="theme-swatch" style="background: linear-gradient(135deg, #ffffff 55%, #5865f2 55%);"></div>
+                                            <span class="theme-card-name">Light</span>
+                                        </div>
+                                        <div class="theme-card" id="theme-card-dusk" onclick="selectTheme('dusk')">
+                                            <div class="theme-swatch" style="background: linear-gradient(135deg, #272144 55%, #8b5cf6 55%);"></div>
+                                            <span class="theme-card-name">Dusk</span>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="settingTheme" value="dark">
+                                    <div class="form-hint">Matches Discord's Dark, Ash, Onyx, Light, and Dusk client themes. Previews live on click.</div>
+                                </div>
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label" for="settingDefaultModel">Classifier Model</label>
+                                        <select class="form-control" id="settingDefaultModel">
+                                            <option value="temporal_transformer">Temporal-Aware Transformer (96.5% F1)</option>
+                                        </select>
+                                        <div class="form-hint">Active ransomware classification architecture.</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="settingThreshold">Verdict Threshold (%): <span id="thresholdLabel">50</span>%</label>
+                                        <input class="form-control" id="settingThreshold" type="range" min="10" max="90" step="5" value="50" oninput="document.getElementById('thresholdLabel').textContent = this.value">
+                                        <div class="form-hint">Minimum ratio of flagged memory ops required to classify a sample as Ransomware.</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="settingPreviewLimit">Preview Table Row Limit</label>
+                                        <select class="form-control" id="settingPreviewLimit">
+                                            <option value="25">25 rows</option>
+                                            <option value="50">50 rows</option>
+                                            <option value="100" selected>100 rows</option>
+                                            <option value="250">250 rows</option>
+                                            <option value="500">500 rows</option>
+                                        </select>
+                                        <div class="form-hint">Maximum operations shown in the results preview table.</div>
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 6px;">
+                                    <div class="setting-row">
+                                        <div>
+                                            <div style="font-weight: 600;">Show Hexadecimal GPA Addresses</div>
+                                            <div style="font-size: 0.82rem; color: var(--text-muted);">Include formatted hex memory addresses alongside decimal values in preview rows.</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="settingShowHexGpa" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="setting-row">
+                                        <div>
+                                            <div style="font-weight: 600;">Include Storage Telemetry in File Table</div>
+                                            <div style="font-size: 0.82rem; color: var(--text-muted);">Display auxiliary ATA disk read/write files in the file breakdown table.</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="settingShowStorage" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="setting-row">
+                                        <div>
+                                            <div style="font-weight: 600;">Compact Table Density</div>
+                                            <div style="font-size: 0.82rem; color: var(--text-muted);">Use tighter row padding across telemetry and preview tables.</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="settingCompactTables" onchange="document.body.classList.toggle('compact-tables', this.checked)">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="setting-row">
+                                        <div>
+                                            <div style="font-weight: 600;">Auto-Scroll to Results</div>
+                                            <div style="font-size: 0.82rem; color: var(--text-muted);">Automatically scroll down to the verdict banner when classification finishes.</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="settingAutoScroll" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="actions" style="margin-top: 18px;">
+                                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                                    <button type="button" class="btn btn-secondary" onclick="handleResetSettings()">Reset to Defaults</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- ================= ABOUT VIEW ================= -->
+                    <section id="view-about" class="view-panel">
+                        <div class="hero-header">
+                            <h1>About</h1>
+                            <p class="subtitle">Application overview, architecture details, and dataset attribution.</p>
+                        </div>
+
+                        <div class="card embed-card">
+                            <div class="card-title">
+                                <span>RanSMAP Ransomware Classification Suite</span>
+                                <span class="badge badge-info">v1.2</span>
+                            </div>
+                            <p style="color: var(--text-secondary); margin-bottom: 12px;">
+                                RanSMAP Detector is a Python and Flask web/CLI application built to preprocess and classify low-level hypervisor
+                                memory and storage telemetry across 6 CSV files (<code>mem_read</code>, <code>mem_write</code>, <code>mem_exec</code>,
+                                <code>mem_readwrite</code>, <code>ata_read</code>, and <code>ata_write</code>) or a single <code>.zip</code> archive containing them.
+                            </p>
+                            <p style="color: var(--text-secondary);">
+                                Workloads are evaluated using the Temporal-Aware Single Optimized Transformer model with harmonic timestamp encodings.
+                            </p>
+
+                            <div class="about-meta-grid">
+                                <div class="about-meta-item">
+                                    <div class="about-meta-label">Backend Stack</div>
+                                    <div class="about-meta-value">Python, Flask, SQLite</div>
+                                </div>
+                                <div class="about-meta-item">
+                                    <div class="about-meta-label">ML / Deep Learning</div>
+                                    <div class="about-meta-value">PyTorch, scikit-learn, pandas</div>
+                                </div>
+                                <div class="about-meta-item">
+                                    <div class="about-meta-label">Benchmark Dataset</div>
+                                    <div class="about-meta-value">RanSMAP (Hirano &amp; Kobayashi)</div>
+                                </div>
+                                <div class="about-meta-item">
+                                    <div class="about-meta-label">License</div>
+                                    <div class="about-meta-value">CC BY-ND 4.0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title">
+                                <span>Repository &amp; Citations</span>
+                            </div>
+                            <ul style="padding-left: 20px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px;">
+                                <li>Original classification study &amp; repository initialized from <strong>@gmh5225</strong> (<em>RanSMAP-Ransomware-Binary-Classification</em>).</li>
+                                <li>M. Hirano and R. Kobayashi, &ldquo;RanSMAP: Open Dataset of Ransomware Storage and Memory Access Patterns for Creating Deep Learning Based Ransomware Detectors,&rdquo; <em>Computers &amp; Security</em>, 2024.</li>
+                                <li>M. Hirano and R. Kobayashi, &ldquo;Machine Learning-based Ransomware Detection Using Low-level Memory Access Patterns Obtained From Live-forensic Hypervisor,&rdquo; <em>IEEE CSR</em>, 2022.</li>
+                            </ul>
+                        </div>
+                    </section>
                 </div>
-                <div class="table-responsive">
-                    <table id="previewTable">
-                        <thead>
-                            <tr>
-                                <th>Source File</th>
-                                <th>GPA (Hex)</th>
-                                <th>GPA (Dec)</th>
-                                <th>Size</th>
-                                <th>Entropy</th>
-                                <th>Page Type</th>
-                                <th>Prediction</th>
-                                <th>Confidence</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
+            </main>
         </div>
     </div>
 
     <script>
+        const CHANNEL_TOPICS = {
+            classifier: 'Upload 6 CSV telemetry files or a ZIP archive to classify ransomware activity',
+            user: 'Manage your analyst account, sign in, or edit profile settings',
+            log: 'Review previous software-check runs (SQLite for accounts, cookies for guests)',
+            settings: 'Customize your Discord-style theme, thresholds, and display preferences',
+            about: 'Version details, architecture summary, and academic citations'
+        };
+
         let currentSelectedModel = 'temporal_transformer';
+        let currentUploadMode = 'csv';
+        let appSettings = {
+            default_model: 'temporal_transformer',
+            verdict_threshold: 50,
+            preview_limit: 100,
+            show_hex_gpa: true,
+            show_storage_telemetry: true,
+            compact_tables: false,
+            auto_scroll_results: true,
+            theme: 'dark'
+        };
+        let lastRenderedResult = null;
+
+        function toggleSidebar() {
+            document.getElementById('discordShell').classList.toggle('sidebar-open');
+        }
+
+        function closeSidebar() {
+            document.getElementById('discordShell').classList.remove('sidebar-open');
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+
+            const panel = document.getElementById('view-' + viewName);
+            const nav = document.getElementById('nav-' + viewName);
+            if (panel) panel.classList.add('active');
+            if (nav) nav.classList.add('active');
+
+            document.getElementById('headerChannelTitle').textContent = viewName;
+            document.getElementById('headerChannelTopic').textContent = CHANNEL_TOPICS[viewName] || '';
+
+            if (viewName === 'log') {
+                loadLogs();
+            }
+            closeSidebar();
+        }
+
+        function setUploadMode(mode) {
+            currentUploadMode = mode === 'zip' ? 'zip' : 'csv';
+            const isZip = currentUploadMode === 'zip';
+
+            document.getElementById('modeCsvBtn').classList.toggle('active', !isZip);
+            document.getElementById('modeZipBtn').classList.toggle('active', isZip);
+            document.getElementById('csvSlotsContainer').style.display = isZip ? 'none' : 'grid';
+            document.getElementById('zipUploadContainer').style.display = isZip ? 'block' : 'none';
+
+            for (let i = 0; i < 6; i++) {
+                document.getElementById('input-file-' + i).required = !isZip;
+            }
+            document.getElementById('inputZipFile').required = isZip;
+        }
+
+        function highlightZipSlot(input) {
+            const box = document.getElementById('zipUploadContainer');
+            const meta = document.getElementById('zipSelectedMeta');
+            if (input.files && input.files.length > 0) {
+                const file = input.files[0];
+                box.classList.add('has-file');
+                const kb = Math.max(1, Math.round(file.size / 1024));
+                meta.textContent = `Selected: ${file.name} (${kb.toLocaleString()} KB)`;
+            } else {
+                box.classList.remove('has-file');
+                meta.textContent = 'No archive selected';
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function applyTheme(themeName) {
+            const validThemes = ['dark', 'ash', 'onyx', 'light', 'dusk'];
+            const resolved = validThemes.includes(themeName) ? themeName : 'dark';
+            validThemes.forEach(t => document.body.classList.remove('theme-' + t));
+            document.body.classList.add('theme-' + resolved);
+
+            validThemes.forEach(t => {
+                const card = document.getElementById('theme-card-' + t);
+                if (card) card.classList.toggle('selected', t === resolved);
+            });
+            const hiddenInput = document.getElementById('settingTheme');
+            if (hiddenInput) hiddenInput.value = resolved;
+        }
+
+        function selectTheme(themeName) {
+            applyTheme(themeName);
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+            document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+            document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+            clearAlert('authAlert');
+        }
+
+        function showAlert(id, msg, type) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.className = 'alert-banner ' + type;
+        }
+
+        function clearAlert(id) {
+            const el = document.getElementById(id);
+            el.textContent = '';
+            el.className = 'alert-banner';
+        }
 
         function selectModel(modelId) {
-            currentSelectedModel = modelId;
-            document.getElementById('formModelInput').value = modelId;
-            
-            document.getElementById('card-temporal').classList.toggle('selected', modelId === 'temporal_transformer');
-            document.getElementById('card-baseline').classList.toggle('selected', modelId === 'baseline');
+            currentSelectedModel = 'temporal_transformer';
+            document.getElementById('formModelInput').value = 'temporal_transformer';
+            document.getElementById('card-temporal').classList.add('selected');
+            document.getElementById('headerModelBadge').textContent = 'Temporal-Aware Transformer';
+        }
+
+        function applySettingsToUI(settings) {
+            appSettings = Object.assign({}, appSettings, settings || {});
+
+            document.getElementById('settingDefaultModel').value = appSettings.default_model;
+            document.getElementById('settingThreshold').value = appSettings.verdict_threshold;
+            document.getElementById('thresholdLabel').textContent = appSettings.verdict_threshold;
+            document.getElementById('settingPreviewLimit').value = String(appSettings.preview_limit);
+            document.getElementById('settingShowHexGpa').checked = Boolean(appSettings.show_hex_gpa);
+            document.getElementById('settingShowStorage').checked = Boolean(appSettings.show_storage_telemetry);
+            document.getElementById('settingCompactTables').checked = Boolean(appSettings.compact_tables);
+            document.getElementById('settingAutoScroll').checked = Boolean(appSettings.auto_scroll_results);
+
+            selectModel(appSettings.default_model);
+            document.body.classList.toggle('compact-tables', Boolean(appSettings.compact_tables));
+            applyTheme(appSettings.theme || 'dark');
+
+            if (lastRenderedResult) {
+                renderResults(lastRenderedResult, false);
+            }
+        }
+
+        function applyUserState(authenticated, user) {
+            const avatar = document.getElementById('sidebarAvatar');
+            const statusDot = document.getElementById('sidebarStatusDot');
+            const nameEl = document.getElementById('sidebarUserName');
+            const statusEl = document.getElementById('sidebarUserStatus');
+            const ownerBadge = document.getElementById('settingsOwnerBadge');
+
+            if (authenticated && user) {
+                const label = user.display_name || user.username;
+                avatar.textContent = label.charAt(0).toUpperCase();
+                statusDot.classList.add('online');
+                nameEl.textContent = label;
+                statusEl.textContent = '@' + user.username;
+                ownerBadge.textContent = '@' + user.username + ' Preferences';
+
+                document.getElementById('authSignedOutCard').style.display = 'none';
+                document.getElementById('authSignedInCard').style.display = 'block';
+                document.getElementById('profileUsername').textContent = '@' + user.username;
+                document.getElementById('profileRoleBadge').textContent = user.role || 'Security Analyst';
+                document.getElementById('profileCreatedAt').textContent = (user.created_at || '').split('T')[0] || '-';
+                document.getElementById('profileDisplayName').value = user.display_name || '';
+                document.getElementById('profileEmail').value = user.email || '';
+                document.getElementById('profileRole').value = user.role || 'Security Analyst';
+                document.getElementById('profileNewPassword').value = '';
+            } else {
+                avatar.textContent = 'G';
+                statusDot.classList.remove('online');
+                nameEl.textContent = 'Guest';
+                statusEl.textContent = 'Guest session';
+                ownerBadge.textContent = 'Guest Defaults';
+
+                document.getElementById('authSignedOutCard').style.display = 'block';
+                document.getElementById('authSignedInCard').style.display = 'none';
+            }
+        }
+
+        async function loadInitialState() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    applyUserState(data.authenticated, data.user);
+                    applySettingsToUI(data.settings);
+                }
+            } catch (err) {
+                // Keep defaults
+            }
+            loadLogs();
+            loadCustomSamples();
+        }
+
+        function toggleTeachMode(enabled) {
+            document.getElementById('teachModePanel').style.display = enabled ? 'block' : 'none';
+            document.getElementById('submitWorkloadLabel').textContent = enabled
+                ? 'Save Reference Signature (No Retraining)'
+                : 'Run Preprocessor & Classifier';
+            clearAlert('teachAlert');
+        }
+
+        async function loadCustomSamples() {
+            const summaryEl = document.getElementById('memoryBankSummary');
+            const listEl = document.getElementById('customSamplesList');
+            const clearBtn = document.getElementById('clearSamplesBtn');
+            try {
+                const res = await fetch('/api/samples', { credentials: 'same-origin' });
+                const data = await res.json();
+                if (data.status !== 'success') return;
+                const samples = data.samples || [];
+                const baseSize = data.base_bank_size || 0;
+                summaryEl.textContent = `${baseSize.toLocaleString()} base vectors + ${samples.length} custom labeled sample(s)`;
+                clearBtn.style.display = samples.length > 0 ? 'inline-flex' : 'none';
+                listEl.innerHTML = '';
+                samples.forEach(s => {
+                    const pill = document.createElement('span');
+                    pill.className = 'badge ' + (s.label === 1 ? 'badge-danger' : 'badge-success');
+                    pill.style.gap = '6px';
+                    pill.innerHTML = `${escapeHtml(s.sample_name)} (${escapeHtml(s.label_text)}) <button type="button" onclick="deleteCustomSample(${Number(s.id)})" style="background:none;border:none;color:inherit;cursor:pointer;font-weight:800;margin-left:4px;" title="Remove">&times;</button>`;
+                    listEl.appendChild(pill);
+                });
+            } catch (err) {
+                summaryEl.textContent = 'Ready';
+            }
+        }
+
+        async function deleteCustomSample(id) {
+            try {
+                await fetch('/api/samples/' + id, { method: 'DELETE', credentials: 'same-origin' });
+                loadCustomSamples();
+            } catch (err) {
+                // Ignore cleanly
+            }
+        }
+
+        async function clearCustomSamples() {
+            try {
+                await fetch('/api/samples', { method: 'DELETE', credentials: 'same-origin' });
+                loadCustomSamples();
+                showAlert('teachAlert', 'Cleared custom reference samples.', 'success');
+            } catch (err) {
+                showAlert('teachAlert', 'Error clearing samples: ' + err.message, 'error');
+            }
+        }
+
+        async function loadLogs() {
+            const container = document.getElementById('logOutputArea');
+            const badge = document.getElementById('logStorageBadge');
+            try {
+                const res = await fetch('/api/logs', { credentials: 'same-origin' });
+                const data = await res.json();
+                if (data.status !== 'success') return;
+                if (data.storage === 'account') {
+                    badge.textContent = 'Account History (@' + (data.username || 'user') + ')';
+                    badge.className = 'badge badge-info';
+                } else {
+                    badge.textContent = 'Guest Cookie Storage';
+                    badge.className = 'badge badge-info';
+                }
+                renderLogs(data.logs || []);
+            } catch (err) {
+                container.innerHTML = '<div class="log-empty-state">Unable to load software-check logs.</div>';
+            }
+        }
+
+        function renderLogs(logs) {
+            const container = document.getElementById('logOutputArea');
+            if (!logs || logs.length === 0) {
+                container.innerHTML = '<div class="log-empty-state">No previous software-check runs recorded yet. Run a check in <strong># classifier</strong> to record history here.</div>';
+                return;
+            }
+
+            let rowsHtml = '';
+            logs.forEach(item => {
+                const isRans = item.overall_verdict === 'RANSOMWARE';
+                const verdictClass = isRans ? 'badge-danger' : 'badge-success';
+                const timeText = item.created_at ? new Date(item.created_at).toLocaleString() : '-';
+                let sourceLabel = 'Uploaded CSVs';
+                if (item.source_type === 'upload:zip') {
+                    sourceLabel = 'Uploaded ZIP';
+                } else if (item.source_type && item.source_type.startsWith('demo:')) {
+                    sourceLabel = 'Demo (' + item.source_type.split(':')[1] + ')';
+                }
+                const filesList = Array.isArray(item.filenames) && item.filenames.length > 0
+                    ? item.filenames.join(', ')
+                    : (item.total_files_analyzed + ' files');
+                rowsHtml += `
+                    <tr>
+                        <td style="white-space: nowrap; color: var(--text-secondary);">${escapeHtml(timeText)}</td>
+                        <td>
+                            <div><strong>${escapeHtml(sourceLabel)}</strong></div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(filesList)}</div>
+                        </td>
+                        <td>${escapeHtml(item.model_name || item.model_used)}</td>
+                        <td>
+                            <span class="badge ${verdictClass}">${escapeHtml(item.overall_verdict)}</span>
+                            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;">${escapeHtml(item.risk_level)} RISK</div>
+                        </td>
+                        <td>${Number(item.ransomware_operations_count).toLocaleString()} / ${Number(item.total_memory_operations).toLocaleString()} (${escapeHtml(item.ransomware_ratio_pct)}%)</td>
+                        <td>${escapeHtml(item.avg_confidence_pct)}%</td>
+                    </tr>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Workload / Files</th>
+                                <th>Model</th>
+                                <th>Verdict</th>
+                                <th>Flagged Ops</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function handleClearLogs() {
+            clearAlert('logAlert');
+            try {
+                const res = await fetch('/api/logs', {
+                    method: 'DELETE',
+                    credentials: 'same-origin'
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    renderLogs([]);
+                    showAlert('logAlert', data.message || 'Logs cleared.', 'success');
+                }
+            } catch (err) {
+                showAlert('logAlert', 'Error clearing logs: ' + err.message, 'error');
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            clearAlert('authAlert');
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        identifier: document.getElementById('loginIdentifier').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.status === 'error') {
+                    showAlert('authAlert', data.message || 'Sign in failed.', 'error');
+                    return;
+                }
+                document.getElementById('loginForm').reset();
+                applyUserState(true, data.user);
+                applySettingsToUI(data.settings);
+                loadLogs();
+                loadCustomSamples();
+                showAlert('authAlert', data.message, 'success');
+            } catch (err) {
+                showAlert('authAlert', 'Sign in error: ' + err.message, 'error');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            clearAlert('authAlert');
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        username: document.getElementById('regUsername').value,
+                        email: document.getElementById('regEmail').value,
+                        display_name: document.getElementById('regDisplayName').value,
+                        role: document.getElementById('regRole').value,
+                        password: document.getElementById('regPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.status === 'error') {
+                    showAlert('authAlert', data.message || 'Registration failed.', 'error');
+                    return;
+                }
+                document.getElementById('registerForm').reset();
+                applyUserState(true, data.user);
+                applySettingsToUI(data.settings);
+                loadLogs();
+                loadCustomSamples();
+                showAlert('authAlert', data.message, 'success');
+            } catch (err) {
+                showAlert('authAlert', 'Registration error: ' + err.message, 'error');
+            }
+        }
+
+        async function handleLogout() {
+            clearAlert('authAlert');
+            try {
+                const res = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+                const data = await res.json();
+                applyUserState(false, null);
+                applySettingsToUI(data.settings);
+                loadLogs();
+                loadCustomSamples();
+                showAlert('authAlert', data.message || 'Signed out.', 'success');
+            } catch (err) {
+                showAlert('authAlert', 'Logout error: ' + err.message, 'error');
+            }
+        }
+
+        async function handleProfileUpdate(e) {
+            e.preventDefault();
+            clearAlert('authAlert');
+            try {
+                const res = await fetch('/api/auth/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        display_name: document.getElementById('profileDisplayName').value,
+                        email: document.getElementById('profileEmail').value,
+                        role: document.getElementById('profileRole').value,
+                        new_password: document.getElementById('profileNewPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.status === 'error') {
+                    showAlert('authAlert', data.message || 'Profile update failed.', 'error');
+                    return;
+                }
+                applyUserState(true, data.user);
+                showAlert('authAlert', data.message, 'success');
+            } catch (err) {
+                showAlert('authAlert', 'Update error: ' + err.message, 'error');
+            }
+        }
+
+        async function handleSaveSettings(e) {
+            e.preventDefault();
+            clearAlert('settingsAlert');
+            const payload = {
+                theme: document.getElementById('settingTheme').value,
+                default_model: document.getElementById('settingDefaultModel').value,
+                verdict_threshold: parseInt(document.getElementById('settingThreshold').value, 10),
+                preview_limit: parseInt(document.getElementById('settingPreviewLimit').value, 10),
+                show_hex_gpa: document.getElementById('settingShowHexGpa').checked,
+                show_storage_telemetry: document.getElementById('settingShowStorage').checked,
+                compact_tables: document.getElementById('settingCompactTables').checked,
+                auto_scroll_results: document.getElementById('settingAutoScroll').checked
+            };
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || data.status === 'error') {
+                    showAlert('settingsAlert', data.message || 'Failed to save settings.', 'error');
+                    return;
+                }
+                applySettingsToUI(data.settings);
+                showAlert('settingsAlert', data.message, 'success');
+            } catch (err) {
+                showAlert('settingsAlert', 'Settings error: ' + err.message, 'error');
+            }
+        }
+
+        async function handleResetSettings() {
+            clearAlert('settingsAlert');
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ action: 'reset' })
+                });
+                const data = await res.json();
+                applySettingsToUI(data.settings);
+                showAlert('settingsAlert', data.message || 'Settings reset to defaults.', 'success');
+            } catch (err) {
+                showAlert('settingsAlert', 'Reset error: ' + err.message, 'error');
+            }
         }
 
         function highlightSlot(input, slotId) {
@@ -760,16 +2506,54 @@
 
         document.getElementById('uploadForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const formData = new FormData(this);
+            const formData = new FormData();
             formData.set('model', currentSelectedModel);
+            if (currentUploadMode === 'zip') {
+                const zipInput = document.getElementById('inputZipFile');
+                if (!zipInput.files || zipInput.files.length === 0) {
+                    alert('Please select a ZIP archive containing the CSV files.');
+                    return;
+                }
+                formData.set('zip_file', zipInput.files[0]);
+            } else {
+                for (let i = 0; i < 6; i++) {
+                    const fInput = document.getElementById('input-file-' + i);
+                    if (fInput.files && fInput.files.length > 0) {
+                        formData.set('file_' + i, fInput.files[0]);
+                    }
+                }
+            }
+
+            const teachMode = document.getElementById('teachModeToggle').checked;
+            if (teachMode) {
+                formData.set('label', document.getElementById('teachLabelSelect').value);
+                formData.set('sample_name', document.getElementById('teachSampleName').value);
+            }
+            clearAlert('teachAlert');
+
             showLoader();
             try {
-                const response = await fetch('/api/predict', {
+                const endpoint = teachMode ? '/api/samples' : '/api/predict';
+                const response = await fetch(endpoint, {
                     method: 'POST',
+                    credentials: 'same-origin',
                     body: formData
                 });
                 const data = await response.json();
+                if (teachMode) {
+                    if (!response.ok || data.status === 'error') {
+                        showAlert('teachAlert', data.message || 'Failed to save reference sample.', 'error');
+                    } else {
+                        showAlert('teachAlert', data.message, 'success');
+                        document.getElementById('teachSampleName').value = '';
+                        loadCustomSamples();
+                    }
+                    return;
+                }
                 renderResults(data);
+                if (data.status === 'success') {
+                    loadLogs();
+                }
             } catch (err) {
                 alert('Error processing files: ' + err.message);
             } finally {
@@ -780,9 +2564,14 @@
         async function loadSample(sampleType) {
             showLoader();
             try {
-                const response = await fetch('/api/demo?type=' + sampleType + '&model=' + currentSelectedModel);
+                const response = await fetch('/api/demo?type=' + sampleType + '&model=' + currentSelectedModel, {
+                    credentials: 'same-origin'
+                });
                 const data = await response.json();
                 renderResults(data);
+                if (data.status === 'success') {
+                    loadLogs();
+                }
             } catch (err) {
                 alert('Error loading sample: ' + err.message);
             } finally {
@@ -799,16 +2588,16 @@
             document.getElementById('loader').style.display = 'none';
         }
 
-        function renderResults(data) {
+        function renderResults(data, shouldScroll = true) {
             if (data.status === 'error') {
                 alert('Preprocessing Error: ' + data.message);
                 return;
             }
 
+            lastRenderedResult = data;
             const s = data.summary;
             document.getElementById('resultsArea').style.display = 'block';
 
-            // Verdict banner
             const banner = document.getElementById('verdictBanner');
             const title = document.getElementById('verdictTitle');
             const sub = document.getElementById('verdictSubtitle');
@@ -820,14 +2609,14 @@
                 sub.textContent = 'High concentration of malicious memory access operations detected across workload files.';
                 badge.className = 'badge badge-danger';
                 badge.textContent = s.risk_level + ' RISK';
-                document.getElementById('progressBar').style.backgroundColor = 'var(--accent-red)';
+                document.getElementById('progressBar').style.backgroundColor = 'var(--red)';
             } else {
                 banner.className = 'verdict-banner benign';
                 title.textContent = 'BENIGN EXECUTION DETECTED';
                 sub.textContent = 'Access characteristics conform to standard non-malicious application patterns.';
                 badge.className = 'badge badge-success';
                 badge.textContent = 'LOW RISK / BENIGN';
-                document.getElementById('progressBar').style.backgroundColor = 'var(--accent-green)';
+                document.getElementById('progressBar').style.backgroundColor = 'var(--green)';
             }
 
             document.getElementById('modelUsedName').textContent = s.model_name + ` (F1: ${s.model_f1_score}, Acc: ${s.model_accuracy})`;
@@ -844,35 +2633,37 @@
             document.getElementById('ratioText').textContent = s.ransomware_ratio_pct + '% Ransomware';
             document.getElementById('progressBar').style.width = s.ransomware_ratio_pct + '%';
 
-            // File metrics table
+            const showStorage = Boolean(appSettings.show_storage_telemetry);
             const fTbody = document.querySelector('#fileMetricsTable tbody');
             fTbody.innerHTML = '';
             data.file_metrics.forEach(f => {
+                if (!showStorage && f.primary_verdict === 'STORAGE_TELEMETRY') {
+                    return;
+                }
                 const tr = document.createElement('tr');
                 const isRans = f.primary_verdict === 'RANSOMWARE';
                 const isStorage = f.primary_verdict === 'STORAGE_TELEMETRY';
-                const tagClass = isStorage ? 'badge-info' : (isRans ? 'badge-danger' : 'badge-success');
+                const tagClass = isStorage ? 'badge-warning' : (isRans ? 'badge-danger' : 'badge-success');
 
                 tr.innerHTML = `
-                    <td><strong>${f.filename}</strong></td>
-                    <td>${f.type}</td>
-                    <td>${typeof f.operations === 'number' ? f.operations.toLocaleString() : f.operations}</td>
-                    <td>${typeof f.predicted_ransomware === 'number' ? f.predicted_ransomware.toLocaleString() : f.predicted_ransomware}</td>
-                    <td>${typeof f.predicted_benign === 'number' ? f.predicted_benign.toLocaleString() : f.predicted_benign}</td>
-                    <td>${typeof f.ransomware_ratio_pct === 'number' ? f.ransomware_ratio_pct + '%' : f.ransomware_ratio_pct}</td>
-                    <td>${typeof f.avg_confidence_pct === 'number' ? f.avg_confidence_pct + '%' : f.avg_confidence_pct}</td>
-                    <td><span class="badge ${tagClass}">${f.primary_verdict}</span></td>
+                    <td><strong>${escapeHtml(f.filename)}</strong></td>
+                    <td>${escapeHtml(f.type)}</td>
+                    <td>${typeof f.operations === 'number' ? f.operations.toLocaleString() : escapeHtml(f.operations)}</td>
+                    <td>${typeof f.predicted_ransomware === 'number' ? f.predicted_ransomware.toLocaleString() : escapeHtml(f.predicted_ransomware)}</td>
+                    <td>${typeof f.predicted_benign === 'number' ? f.predicted_benign.toLocaleString() : escapeHtml(f.predicted_benign)}</td>
+                    <td>${typeof f.ransomware_ratio_pct === 'number' ? f.ransomware_ratio_pct + '%' : escapeHtml(f.ransomware_ratio_pct)}</td>
+                    <td>${typeof f.avg_confidence_pct === 'number' ? f.avg_confidence_pct + '%' : escapeHtml(f.avg_confidence_pct)}</td>
+                    <td><span class="badge ${tagClass}">${escapeHtml(f.primary_verdict)}</span></td>
                 `;
                 fTbody.appendChild(tr);
             });
 
-            // Page type breakdown table
             const tTbody = document.querySelector('#typeBreakdownTable tbody');
             tTbody.innerHTML = '';
             for (const [tName, tData] of Object.entries(data.type_breakdown)) {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${tName}</strong></td>
+                    <td><strong>${escapeHtml(tName)}</strong></td>
                     <td>${tData.count.toLocaleString()}</td>
                     <td>${tData.ransomware_count.toLocaleString()}</td>
                     <td>${tData.ransomware_pct}%</td>
@@ -880,32 +2671,38 @@
                 tTbody.appendChild(tr);
             }
 
-            // Preview rows table
+            const showHex = Boolean(appSettings.show_hex_gpa);
+            document.getElementById('thGpaHex').classList.toggle('hidden-col', !showHex);
+            document.getElementById('previewHeaderTitle').textContent = `Inference Results Preview (First ${data.preview_rows.length} Operations)`;
+
             const pTbody = document.querySelector('#previewTable tbody');
             pTbody.innerHTML = '';
             data.preview_rows.forEach(r => {
                 const tr = document.createElement('tr');
                 const isMal = r.classification === 'RANSOMWARE';
                 tr.innerHTML = `
-                    <td style="color: var(--text-secondary); font-size: 0.8rem;">${r.source_file}</td>
-                    <td><code style="color: #93c5fd;">${r.GPA_hex}</code></td>
+                    <td style="color: var(--text-muted); font-size: 0.8rem;">${escapeHtml(r.source_file)}</td>
+                    <td class="${showHex ? '' : 'hidden-col'}"><code class="gpa-code">${escapeHtml(r.GPA_hex)}</code></td>
                     <td style="color: var(--text-secondary);">${r.GPA_dec.toLocaleString()}</td>
                     <td>${r.size} B</td>
                     <td>${r.entropy}</td>
-                    <td>${r.type_label}</td>
-                    <td><span class="tag-pill ${isMal ? 'tag-mal' : 'tag-ben'}">${r.classification}</span></td>
+                    <td>${escapeHtml(r.type_label)}</td>
+                    <td><span class="tag-pill ${isMal ? 'tag-mal' : 'tag-ben'}">${escapeHtml(r.classification)}</span></td>
                     <td>${r.confidence}%</td>
                 `;
                 pTbody.appendChild(tr);
             });
 
-            // Smooth scroll to results
-            document.getElementById('resultsArea').scrollIntoView({ behavior: 'smooth' });
+            if (shouldScroll && appSettings.auto_scroll_results) {
+                document.getElementById('resultsArea').scrollIntoView({ behavior: 'smooth' });
+            }
         }
 
         function downloadPredictions() {
             window.location.href = '/download/predictions';
         }
+
+        document.addEventListener('DOMContentLoaded', loadInitialState);
     </script>
 </body>
 </html>

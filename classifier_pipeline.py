@@ -1,13 +1,11 @@
 """
 classifier_pipeline.py
 Core RanSMAP preprocessing and inference pipeline.
-Replicates the exact preprocessing steps from RanSMAP_Ransomware_Binary_Classification.ipynb:
+Replicates the preprocessing steps from RanSMAP_Ransomware_Binary_Classification.ipynb:
 1. Reads memory CSV files (detecting headers or raw RanSMAP format).
 2. Cleans missing values (dropna).
-3. Validates features: ['GPA', 'size', 'entropy', 'type'].
-4. Supports multi-model selection:
-   - Baseline Model: BaggingClassifier with Decision Trees (Accuracy: 63.9%, F1: 51.1%)
-   - Temporal-Aware Transformer: Single Optimized Transformer with harmonic temporal encodings (Accuracy: 96.5%, F1: 96.5%)
+3. Validates features: ['GPA', 'size', 'entropy', 'type'] (and timestamps for temporal encoding).
+4. Runs inference using the Temporal-Aware Transformer Model (Accuracy: 96.5%, F1: 96.5%).
 """
 
 import os
@@ -46,18 +44,9 @@ AVAILABLE_MODELS = {
         'name': 'Temporal-Aware Transformer Model',
         'f1_score': '96.5%',
         'accuracy': '96.5%',
-        'description': 'Single Optimized Transformer with harmonic temporal positional encodings (Recommended).',
+        'description': 'Single Optimized Transformer with harmonic temporal positional encodings.',
         'is_default': True,
         'filename': 'temporal_transformer_model.pkl'
-    },
-    'baseline': {
-        'id': 'baseline',
-        'name': 'Baseline Model (Bagging Classifier)',
-        'f1_score': '51.1%',
-        'accuracy': '63.9%',
-        'description': 'Baseline BaggingClassifier with 10 Decision Trees from notebook Cell 165.',
-        'is_default': False,
-        'filename': 'bagging_ransomware_model.pkl'
     }
 }
 
@@ -164,14 +153,60 @@ class TemporalTransformerWrapper:
 
         return np.hstack([mem_scaled, sin_t, cos_t, ns_norm[:, None].astype(np.float32)])
 
-    def predict_proba(self, X_input: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
+    def extract_embeddings_and_probs(self, X_input: Union[pd.DataFrame, np.ndarray]) -> Tuple[np.ndarray, np.ndarray]:
+        """Extract normalized 64-dim Transformer embeddings and base class probabilities without retraining."""
         X_feats = self._prepare_features(X_input)
         self.model.eval()
         with torch.no_grad():
             tensor_x = torch.tensor(X_feats, dtype=torch.float32)
-            logits = self.model(tensor_x)
+            if tensor_x.dim() == 2:
+                tensor_x = tensor_x.unsqueeze(1)
+            emb = self.model.transformer(self.model.proj(tensor_x)).squeeze(1)
+            logits = self.model.fc(emb)
             probs = torch.softmax(logits, dim=1).numpy()
+            emb_np = emb.numpy()
+        norms = np.linalg.norm(emb_np, axis=1, keepdims=True) + 1e-9
+        return (emb_np / norms).astype(np.float32), probs
+
+    def predict_proba(self, X_input: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
+        _, probs = self.extract_embeddings_and_probs(X_input)
         return probs
+
+    def predict_with_memory(
+        self,
+        X_input: Union[pd.DataFrame, np.ndarray],
+        ref_embs: Optional[np.ndarray] = None,
+        ref_labels: Optional[np.ndarray] = None,
+        alpha: float = 0.65,
+        k: int = 15,
+    ) -> np.ndarray:
+        """
+        Combine frozen Transformer base probabilities with cosine k-NN similarity
+        against a reference embedding bank (base bank + user-uploaded labeled samples).
+        """
+        emb_norm, base_probs = self.extract_embeddings_and_probs(X_input)
+        if ref_embs is None or ref_labels is None or len(ref_embs) == 0:
+            return base_probs
+
+        k_eff = min(k, len(ref_embs))
+        knn_p1_chunks = []
+        batch_size = 2000
+        for i in range(0, len(emb_norm), batch_size):
+            sims = emb_norm[i:i + batch_size] @ ref_embs.T
+            if k_eff < len(ref_embs):
+                top_idx = np.argpartition(-sims, k_eff, axis=1)[:, :k_eff]
+                top_sims = np.take_along_axis(sims, top_idx, axis=1)
+                top_lbls = ref_labels[top_idx]
+            else:
+                top_sims = sims
+                top_lbls = np.broadcast_to(ref_labels, sims.shape)
+            weights = np.maximum(top_sims, 0.0) + 1e-6
+            knn_p1 = (weights * top_lbls).sum(axis=1) / weights.sum(axis=1)
+            knn_p1_chunks.append(knn_p1)
+
+        knn_probs_1 = np.concatenate(knn_p1_chunks)
+        blended_p1 = np.clip((1.0 - alpha) * base_probs[:, 1] + alpha * knn_probs_1, 0.0, 1.0)
+        return np.column_stack([1.0 - blended_p1, blended_p1])
 
     def predict(self, X_input: Union[pd.DataFrame, np.ndarray]) -> np.ndarray:
         probs = self.predict_proba(X_input)
@@ -181,48 +216,39 @@ class TemporalTransformerWrapper:
 class RanSMAPPipeline:
     def __init__(
         self,
-        baseline_model_path: str = 'bagging_ransomware_model.pkl',
-        baseline_scaler_path: str = 'feature_scaler.pkl',
         temporal_model_path: str = 'temporal_transformer_model.pkl',
+        reference_bank_path: str = 'reference_embeddings.npz',
         default_model: str = 'temporal_transformer',
-        # Backward compatibility with existing tests
-        model_path: Optional[str] = None,
-        scaler_path: Optional[str] = None
+        model_path: Optional[str] = None
     ):
-        """Load trained models (Baseline BaggingClassifier and Temporal-Aware Transformer)."""
+        """Load trained Temporal-Aware Transformer model and base reference embedding bank."""
         if model_path is not None:
-            baseline_model_path = model_path
-        if scaler_path is not None:
-            baseline_scaler_path = scaler_path
+            temporal_model_path = model_path
 
-        self.baseline_model_path = baseline_model_path
-        self.baseline_scaler_path = baseline_scaler_path
         self.temporal_model_path = temporal_model_path
+        self.reference_bank_path = reference_bank_path
         self.default_model = default_model
-
-        self.baseline_model = None
-        self.baseline_scaler = None
         self.temporal_model = None
+        self.base_ref_embs: Optional[np.ndarray] = None
+        self.base_ref_labels: Optional[np.ndarray] = None
 
         self._load_artifacts()
 
-        # For backwards compatibility with test_pipeline_initialization:
-        self.model = self.baseline_model
-        self.scaler = self.baseline_scaler
+        self.model = self.temporal_model
+        self.scaler = self.temporal_model.scaler if self.temporal_model is not None else None
 
     def _load_artifacts(self):
-        # Load baseline model and scaler
-        if os.path.exists(self.baseline_model_path) and os.path.exists(self.baseline_scaler_path):
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                self.baseline_model = joblib.load(self.baseline_model_path)
-                self.baseline_scaler = joblib.load(self.baseline_scaler_path)
+        if not os.path.exists(self.temporal_model_path):
+            raise FileNotFoundError(f"Model file not found: {self.temporal_model_path}")
 
-        # Load temporal transformer model
-        if os.path.exists(self.temporal_model_path):
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                self.temporal_model = joblib.load(self.temporal_model_path)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            self.temporal_model = joblib.load(self.temporal_model_path)
+
+        if self.reference_bank_path and os.path.exists(self.reference_bank_path):
+            data = np.load(self.reference_bank_path)
+            self.base_ref_embs = data['embeddings'].astype(np.float32)
+            self.base_ref_labels = data['labels'].astype(np.float32)
 
     @staticmethod
     def _parse_gpa(val: Any) -> float:
@@ -374,34 +400,60 @@ class RanSMAPPipeline:
     def get_available_models(self) -> List[Dict[str, Any]]:
         """Return list of available classifier models."""
         models = []
-        for key, info in AVAILABLE_MODELS.items():
+        for _, info in AVAILABLE_MODELS.items():
             item = dict(info)
-            if key == 'temporal_transformer':
-                item['available'] = (self.temporal_model is not None)
-            else:
-                item['available'] = (self.baseline_model is not None)
+            item['available'] = (self.temporal_model is not None)
             models.append(item)
         return models
+
+    def extract_sample_embeddings(
+        self,
+        file_inputs: List[Tuple[str, Union[str, io.BytesIO, io.StringIO]]],
+        max_vectors: int = 500
+    ) -> Tuple[np.ndarray, int]:
+        """
+        Parse uploaded files and extract up to max_vectors normalized frozen Transformer
+        embeddings (without retraining) for similarity memory storage.
+        """
+        combined_dfs = []
+        for filename, file_source in file_inputs:
+            clean_df, report = self.parse_single_csv(file_source, filename, keep_timestamps=True)
+            if report.get('is_memory') and len(clean_df) > 0:
+                combined_dfs.append(clean_df)
+
+        if not combined_dfs:
+            raise ValueError('No valid memory operations found among the uploaded files.')
+
+        full_df = pd.concat(combined_dfs, ignore_index=True)
+        total_ops = len(full_df)
+
+        if total_ops > max_vectors:
+            step_idx = np.linspace(0, total_ops - 1, num=max_vectors, dtype=int)
+            sample_df = full_df.iloc[step_idx]
+        else:
+            sample_df = full_df
+
+        embs, _ = self.temporal_model.extract_embeddings_and_probs(sample_df)
+        return embs, total_ops
 
     def process_six_files(
         self,
         file_inputs: List[Tuple[str, Union[str, io.BytesIO, io.StringIO]]],
-        model_name: Optional[str] = None
+        model_name: Optional[str] = None,
+        verdict_threshold: float = 0.5,
+        preview_limit: int = 100,
+        extra_embs: Optional[np.ndarray] = None,
+        extra_labels: Optional[np.ndarray] = None,
     ) -> Dict[str, Any]:
         """
-        Process up to 6 input CSV files and make predictions using the chosen model:
-        model_name: 'temporal_transformer' (default) or 'baseline'
+        Process up to 6 input CSV files and make predictions using the Temporal-Aware Transformer model.
         """
-        # Resolve model selection
-        chosen = (model_name or self.default_model or 'temporal_transformer').lower().strip()
-        if chosen in ['baseline', 'bagging', 'bagging_ransomware_model', 'baseline_model'] or (self.temporal_model is None):
-            active_model_id = 'baseline'
-            active_model_info = AVAILABLE_MODELS['baseline']
-            keep_ts = False
-        else:
-            active_model_id = 'temporal_transformer'
-            active_model_info = AVAILABLE_MODELS['temporal_transformer']
-            keep_ts = True
+        verdict_threshold = min(max(float(verdict_threshold), 0.05), 0.95)
+        preview_limit = min(max(int(preview_limit), 1), 1000)
+
+        active_model_id = 'temporal_transformer'
+        active_model_info = AVAILABLE_MODELS['temporal_transformer']
+        keep_ts = True
 
         file_reports = []
         combined_dfs = []
@@ -438,19 +490,27 @@ class RanSMAPPipeline:
         full_df = pd.concat(combined_dfs, ignore_index=True)
         total_memory_ops = len(full_df)
 
-        # Run inference using chosen model
-        if active_model_id == 'baseline':
-            if self.baseline_model is None or self.baseline_scaler is None:
-                raise RuntimeError("Baseline model or scaler is not loaded.")
-            X = full_df[FEATURE_COLUMNS]
-            X_scaled = self.baseline_scaler.transform(X)
-            predictions = self.baseline_model.predict(X_scaled)
-            probabilities = self.baseline_model.predict_proba(X_scaled)
+        # Run inference using Temporal-Aware Transformer + Frozen Embedding Similarity Memory
+        if self.temporal_model is None:
+            raise RuntimeError("Temporal Transformer model is not loaded.")
+
+        ref_embs = self.base_ref_embs
+        ref_labels = self.base_ref_labels
+        if extra_embs is not None and extra_labels is not None and len(extra_embs) > 0:
+            if ref_embs is not None and ref_labels is not None:
+                ref_embs = np.vstack([ref_embs, extra_embs.astype(np.float32)])
+                ref_labels = np.concatenate([ref_labels, extra_labels.astype(np.float32)])
+            else:
+                ref_embs = extra_embs.astype(np.float32)
+                ref_labels = extra_labels.astype(np.float32)
+
+        if hasattr(self.temporal_model, 'predict_with_memory') and ref_embs is not None:
+            probabilities = self.temporal_model.predict_with_memory(
+                full_df, ref_embs=ref_embs, ref_labels=ref_labels, alpha=0.65, k=15
+            )
         else:
-            if self.temporal_model is None:
-                raise RuntimeError("Temporal Transformer model is not loaded.")
-            predictions = self.temporal_model.predict(full_df)
             probabilities = self.temporal_model.predict_proba(full_df)
+        predictions = np.argmax(probabilities, axis=1)
 
         full_df['prediction'] = predictions
         full_df['prob_benign'] = probabilities[:, 0]
@@ -466,12 +526,12 @@ class RanSMAPPipeline:
         avg_confidence = float(full_df['confidence'].mean())
 
         # Overall verdict & Risk assessment
-        overall_verdict = 'RANSOMWARE' if ransomware_ratio >= 0.5 else 'BENIGN'
+        overall_verdict = 'RANSOMWARE' if ransomware_ratio >= verdict_threshold else 'BENIGN'
         
         if ransomware_ratio >= 0.8:
             risk_level = 'CRITICAL'
             risk_color = '#dc2626'
-        elif ransomware_ratio >= 0.5:
+        elif ransomware_ratio >= verdict_threshold:
             risk_level = 'HIGH'
             risk_color = '#ea580c'
         elif ransomware_ratio >= 0.2:
@@ -535,9 +595,9 @@ class RanSMAPPipeline:
                     'ransomware_pct': round(float((sub_t['prediction'] == 1).mean() * 100), 1)
                 }
 
-        # Preview rows (first 100 rows formatted for UI)
+        # Preview rows (up to preview_limit rows formatted for UI)
         preview_rows = []
-        preview_df = full_df.head(100)
+        preview_df = full_df.head(preview_limit)
         for _, row in preview_df.iterrows():
             gpa_int = int(row['GPA'])
             preview_rows.append({
